@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:social_gallery/core/cache/thumbnail_disk_cache.dart';
 import 'package:social_gallery/core/media/asset_entity_cache.dart';
 import 'package:social_gallery/core/media/asset_media_loader.dart';
 import 'package:social_gallery/core/media/jxl_codec.dart';
@@ -70,7 +72,8 @@ class _MediaThumbnailState extends State<MediaThumbnail> {
   }
 
   List<Widget> _overlayBadges({required bool isVideo}) {
-    final showBackup = !usesFilesystemGallery &&
+    final showBackup =
+        !usesFilesystemGallery &&
         (widget.backupState != null || widget.cloudBackedUp);
     return [
       if (showBackup)
@@ -101,8 +104,7 @@ class _MediaThumbnailState extends State<MediaThumbnail> {
 
   Widget _buildEntityThumb(AssetEntity entity) {
     final isVideo = widget.showVideoBadge || AssetMediaLoader.isVideo(entity);
-    final placeholder =
-        Theme.of(context).colorScheme.surfaceContainerHigh;
+    final placeholder = Theme.of(context).colorScheme.surfaceContainerHigh;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -168,7 +170,8 @@ class _MediaThumbnailState extends State<MediaThumbnail> {
   }
 
   Widget _buildWindowsThumbnail(BuildContext context) {
-    final isWinVideo = widget.assetId.toLowerCase().endsWith('.mp4') ||
+    final isWinVideo =
+        widget.assetId.toLowerCase().endsWith('.mp4') ||
         widget.assetId.toLowerCase().endsWith('.mov') ||
         widget.assetId.toLowerCase().endsWith('.mkv') ||
         widget.assetId.toLowerCase().endsWith('.webm') ||
@@ -182,22 +185,17 @@ class _MediaThumbnailState extends State<MediaThumbnail> {
         if (isWinVideo) {
           thumbnail = ColoredBox(
             color: Theme.of(context).colorScheme.surfaceContainerHigh,
-            child: const Center(
-              child: Icon(Icons.videocam_outlined, size: 36),
-            ),
+            child: const Center(child: Icon(Icons.videocam_outlined, size: 36)),
           );
         } else {
           thumbnail = SizedBox.expand(
-            child: buildFilesystemImage(
-              file: File(widget.assetId),
+            child: _DiskCachedFilesystemImage(
+              path: widget.assetId,
+              edge: maxEdge,
               fit: widget.fit,
-              cacheWidth: maxEdge,
-              filterQuality: FilterQuality.low,
-              gaplessPlayback: true,
-              errorBuilder: (context, error, stackTrace) => ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                child: const Center(child: Icon(Icons.broken_image_outlined)),
-              ),
+              placeholderColor: Theme.of(
+                context,
+              ).colorScheme.surfaceContainerHigh,
             ),
           );
         }
@@ -212,6 +210,85 @@ class _MediaThumbnailState extends State<MediaThumbnail> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Filesystem thumbnail that checks [ThumbnailDiskCache] before falling back
+/// to a full [FileImage] decode. Disk hits paint instantly on cold start and
+/// after in-memory cache eviction.
+class _DiskCachedFilesystemImage extends StatefulWidget {
+  const _DiskCachedFilesystemImage({
+    required this.path,
+    required this.edge,
+    required this.fit,
+    required this.placeholderColor,
+  });
+
+  final String path;
+  final int edge;
+  final BoxFit fit;
+  final Color placeholderColor;
+
+  @override
+  State<_DiskCachedFilesystemImage> createState() =>
+      _DiskCachedFilesystemImageState();
+}
+
+class _DiskCachedFilesystemImageState
+    extends State<_DiskCachedFilesystemImage> {
+  Future<Uint8List?>? _diskFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _diskFuture = ThumbnailDiskCache.get(widget.path, widget.edge);
+  }
+
+  @override
+  void didUpdateWidget(covariant _DiskCachedFilesystemImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path || oldWidget.edge != widget.edge) {
+      _diskFuture = ThumbnailDiskCache.get(widget.path, widget.edge);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List?>(
+      future: _diskFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.done &&
+            snapshot.data != null) {
+          return Image(
+            image: MemoryImage(snapshot.data!),
+            fit: widget.fit,
+            filterQuality: FilterQuality.low,
+            gaplessPlayback: true,
+            errorBuilder: (context, error, stackTrace) => _fallback(),
+          );
+        }
+        if (snapshot.connectionState == ConnectionState.done) {
+          // Disk miss — use the standard filesystem image path.
+          return _fallback();
+        }
+        // Disk lookup in flight — show placeholder, then swap.
+        return ColoredBox(color: widget.placeholderColor);
+      },
+    );
+  }
+
+  Widget _fallback() {
+    return buildFilesystemImage(
+      file: File(widget.path),
+      fit: widget.fit,
+      cacheWidth: widget.edge,
+      filterQuality: FilterQuality.low,
+      gaplessPlayback: true,
+      errorBuilder: (context, error, stackTrace) => ColoredBox(
+        color: widget.placeholderColor,
+        child: const Center(child: Icon(Icons.broken_image_outlined)),
+      ),
     );
   }
 }

@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
+import 'package:social_gallery/core/cache/thumbnail_disk_cache.dart';
 import 'package:social_gallery/core/media/asset_entity_cache.dart';
 import 'package:social_gallery/core/media/asset_media_loader.dart';
+import 'package:social_gallery/core/media/jxl_codec.dart';
 import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 
 /// Prefetches upcoming grid/feed thumbnails without blocking the UI isolate.
@@ -62,10 +65,11 @@ class ThumbnailPrefetcher {
     _lastFirstVisible = firstVisibleIndex;
 
     final effectiveBehind = scrollingUp ? behindCount : behindCount ~/ 2;
-    final start =
-        (firstVisibleIndex - effectiveBehind).clamp(0, assetIds.length);
-    final end =
-        (firstVisibleIndex + aheadCount).clamp(0, assetIds.length);
+    final start = (firstVisibleIndex - effectiveBehind).clamp(
+      0,
+      assetIds.length,
+    );
+    final end = (firstVisibleIndex + aheadCount).clamp(0, assetIds.length);
     if (start >= end) return;
     final slice = assetIds.sublist(start, end);
     _throttleTimer?.cancel();
@@ -86,7 +90,10 @@ class ThumbnailPrefetcher {
     int behindCount = defaultBehindCount,
   }) {
     if (mainAxisExtent <= 0 || crossAxisCount <= 0) return;
-    final firstRow = (metrics.pixels / mainAxisExtent).floor().clamp(0, 1 << 20);
+    final firstRow = (metrics.pixels / mainAxisExtent).floor().clamp(
+      0,
+      1 << 20,
+    );
     final firstIndex = firstRow * crossAxisCount;
     scheduleFromScroll(
       assetIds: assetIds,
@@ -123,6 +130,11 @@ class ThumbnailPrefetcher {
     return true;
   }
 
+  /// Number of thumbnails warmed concurrently. Small enough to avoid
+  /// saturating the platform channel / codec threads, large enough that a
+  /// fast fling does not outrun the prefetcher.
+  static const int _concurrency = 4;
+
   Future<void> _pump() async {
     if (_running) return;
     _running = true;
@@ -132,24 +144,43 @@ class ThumbnailPrefetcher {
         final edge = _pendingEdge;
         final context = _pendingContext;
         // Claim this batch so newer scroll windows can queue without canceling
-        // the item currently being warmed.
+        // the items currently being warmed.
         _pendingIds = const [];
 
-        for (var i = 0; i < ids.length; i++) {
-          // Newer window arrived — finish current item, then switch.
-          if (_pendingIds.isNotEmpty) break;
-
-          final id = ids[i];
+        // Filter out already-warmed ids up front so we don't spawn no-op futures.
+        final todo = <String>[];
+        for (final id in ids) {
           final key = '$id@$edge';
-          if (_warmed.contains(key)) continue;
+          if (!_warmed.contains(key)) todo.add(id);
+        }
 
-          try {
-            // Re-read pending context each item; it may be cleared after awaits.
-            await _warmOne(id, edge: edge, context: _pendingContext ?? context);
-            _markWarmed(key);
-          } catch (_) {}
+        // Process in small concurrent batches. Each batch yields to the event
+        // loop so scroll input stays responsive between batches.
+        for (
+          var batchStart = 0;
+          batchStart < todo.length;
+          batchStart += _concurrency
+        ) {
+          // Newer window arrived — finish current batch, then switch.
+          if (_pendingIds.isNotEmpty && batchStart > 0) break;
 
-          // Yield after every item so scroll input stays responsive.
+          final batchEnd = (batchStart + _concurrency).clamp(0, todo.length);
+          final batch = todo.sublist(batchStart, batchEnd);
+          await Future.wait(
+            batch.map((id) async {
+              final key = '$id@$edge';
+              try {
+                await _warmOne(
+                  id,
+                  edge: edge,
+                  context: _pendingContext ?? context,
+                );
+                _markWarmed(key);
+              } catch (_) {}
+            }),
+          );
+
+          // Yield after every batch so scroll input stays responsive.
           await Future<void>.delayed(Duration.zero);
         }
       }
@@ -210,6 +241,9 @@ class ThumbnailPrefetcher {
         stream.addListener(listener);
         await completer.future;
       }
+      // Also persist the decoded thumbnail to disk cache so cold starts
+      // and in-memory cache evictions still hit fast storage.
+      await _persistFilesystemThumb(assetId, edge);
       return;
     }
 
@@ -219,10 +253,7 @@ class ThumbnailPrefetcher {
       return;
     }
 
-    final size = AssetMediaLoader.thumbnailSizeForEntity(
-      entity,
-      maxEdge: edge,
-    );
+    final size = AssetMediaLoader.thumbnailSizeForEntity(entity, maxEdge: edge);
     final provider = AssetEntityImageProvider(
       entity,
       isOriginal: false,
@@ -232,8 +263,39 @@ class ThumbnailPrefetcher {
       await precacheImage(provider, context);
     } else {
       // Touch OS thumbnail cache even without a BuildContext.
-      await entity.thumbnailDataWithSize(size);
+      final data = await entity.thumbnailDataWithSize(size);
+      // Persist raw thumbnail bytes to disk cache.
+      if (data != null) {
+        unawaited(ThumbnailDiskCache.put(assetId, edge, data));
+      }
     }
+  }
+
+  /// Decode a filesystem image to thumbnail bytes and write to disk cache.
+  Future<void> _persistFilesystemThumb(String path, int edge) async {
+    try {
+      final file = File(path);
+      if (!await file.exists()) return;
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) return;
+      final codec = await instantiateRasterCodec(
+        bytes,
+        targetWidth: edge,
+        targetHeight: edge,
+      );
+      final frame = await codec.getNextFrame();
+      try {
+        final data = await frame.image.toByteData(
+          format: ui.ImageByteFormat.png,
+        );
+        if (data != null) {
+          await ThumbnailDiskCache.put(path, edge, data.buffer.asUint8List());
+        }
+      } finally {
+        frame.image.dispose();
+        codec.dispose();
+      }
+    } catch (_) {}
   }
 
   void dispose() {

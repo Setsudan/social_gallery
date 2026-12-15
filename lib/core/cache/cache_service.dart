@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:social_gallery/core/cache/thumbnail_disk_cache.dart';
 
 class CacheService {
   Future<int> getCacheSizeBytes() async {
@@ -11,8 +12,14 @@ class CacheService {
     if (Platform.isAndroid || Platform.isIOS) {
       try {
         final cacheDir = await getApplicationCacheDirectory();
+        // The thumbs/ subdir lives under the app cache dir and is already
+        // counted by this recursive scan — no need to add it separately.
         total += await _dirSize(cacheDir);
       } catch (_) {}
+    } else {
+      // On desktop the app cache dir is not scanned above, so count the
+      // persistent thumbnail disk cache explicitly.
+      total += await ThumbnailDiskCache.sizeBytes();
     }
     return total;
   }
@@ -24,6 +31,7 @@ class CacheService {
       final cacheDir = await getApplicationCacheDirectory();
       await _clearDir(cacheDir);
     } catch (_) {}
+    await ThumbnailDiskCache.clear();
   }
 
   Future<int> _dirSize(Directory dir) async {
