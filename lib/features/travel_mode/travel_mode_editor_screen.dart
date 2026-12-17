@@ -9,6 +9,7 @@ import 'package:social_gallery/domain/models/travel_mode.dart';
 import 'package:social_gallery/l10n/app_localizations.dart';
 import 'package:social_gallery/shared/widgets/nav_back_leading.dart';
 
+/// Travel Mode Editor screen.
 class TravelModeEditorScreen extends ConsumerStatefulWidget {
   const TravelModeEditorScreen({super.key, this.travelModeId});
 

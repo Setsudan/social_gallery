@@ -2,29 +2,26 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:social_gallery/app/providers/data_providers.dart';
+import 'package:social_gallery/core/analysis/scan_progress_state.dart';
 import 'package:social_gallery/core/notifications/duplicate_scan_notification_service.dart';
 import 'package:social_gallery/core/sync/gallery_sync_controller.dart';
 import 'package:social_gallery/domain/models/duplicate_group.dart';
 import 'package:social_gallery/domain/models/media_analysis_result.dart';
 
 /// Progress and results of the background duplicate-photo scan.
-class DuplicateScanState {
+class DuplicateScanState extends ScanProgressState {
   const DuplicateScanState({
-    this.isScanning = false,
-    this.scanned = 0,
-    this.total = 0,
+    super.isScanning = false,
+    super.scanned = 0,
+    super.total = 0,
+    super.error,
     this.groups,
-    this.error,
   });
 
-  final bool isScanning;
-  final int scanned;
-  final int total;
+  /// Detected duplicate groups, or null until the first scan completes.
   final List<DuplicateGroup>? groups;
-  final String? error;
 
-  double get progress => total == 0 ? 0 : scanned / total;
-
+  /// Whether a scan has finished and produced [groups].
   bool get isComplete => groups != null && !isScanning;
 }
 
@@ -116,10 +113,7 @@ class DuplicateScanController extends StateNotifier<DuplicateScanState> {
         );
       }
 
-      final groups = findGroups(
-        candidates: candidates,
-        hashesById: hashesById,
-      );
+      final groups = findGroups(candidates: candidates, hashesById: hashesById);
 
       state = DuplicateScanState(
         isScanning: false,
@@ -140,12 +134,14 @@ class DuplicateScanController extends StateNotifier<DuplicateScanState> {
   }
 }
 
+/// Riverpod provider for duplicate scan notification service.
 final duplicateScanNotificationServiceProvider =
     Provider<DuplicateScanNotificationService>(
-  (ref) => DuplicateScanNotificationService(),
-);
+      (ref) => DuplicateScanNotificationService(),
+    );
 
+/// Riverpod provider for duplicate scan controller.
 final duplicateScanControllerProvider =
     StateNotifierProvider<DuplicateScanController, DuplicateScanState>(
-  (ref) => DuplicateScanController(ref),
-);
+      (ref) => DuplicateScanController(ref),
+    );

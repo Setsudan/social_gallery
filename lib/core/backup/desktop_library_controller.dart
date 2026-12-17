@@ -8,13 +8,10 @@ import 'package:social_gallery/core/backup/desktop_library_client.dart';
 import 'package:social_gallery/core/backup/vault_password_store.dart';
 import 'package:social_gallery/data/repositories/preferences_repository.dart';
 
-enum DesktopLibraryPhase {
-  idle,
-  loading,
-  ready,
-  error,
-}
+/// Desktop Library Phase values.
+enum DesktopLibraryPhase { idle, loading, ready, error }
 
+/// State of the desktop library browser.
 class DesktopLibraryState {
   const DesktopLibraryState({
     this.phase = DesktopLibraryPhase.idle,
@@ -61,6 +58,7 @@ class DesktopLibraryState {
   }
 }
 
+/// Controls browsing and importing from a paired desktop library.
 class DesktopLibraryController extends StateNotifier<DesktopLibraryState> {
   DesktopLibraryController(
     this._prefs,
@@ -126,9 +124,7 @@ class DesktopLibraryController extends StateNotifier<DesktopLibraryState> {
   Future<bool> unlockVault({String? password}) async {
     final resolved = password ?? await _vaultPasswordStore.readPassword();
     if (resolved == null || resolved.isEmpty) {
-      state = state.copyWith(
-        error: 'Vault password required',
-      );
+      state = state.copyWith(error: 'Vault password required');
       return false;
     }
 

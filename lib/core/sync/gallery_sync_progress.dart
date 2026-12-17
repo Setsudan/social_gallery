@@ -1,5 +1,8 @@
-typedef GallerySyncProgressCallback = void Function(GallerySyncProgress progress);
+/// Gallery Sync Progress Callback.
+typedef GallerySyncProgressCallback =
+    void Function(GallerySyncProgress progress);
 
+/// Gallery Sync Progress.
 class GallerySyncProgress {
   const GallerySyncProgress({
     required this.phase,

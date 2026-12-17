@@ -1,5 +1,6 @@
 import 'package:local_auth/local_auth.dart';
 
+/// Biometric Service.
 class BiometricService {
   BiometricService() : _auth = LocalAuthentication();
 

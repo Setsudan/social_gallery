@@ -186,10 +186,7 @@ abstract final class OneUiTheme {
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(
-            color: selected ? accent : onVariant,
-            size: 24,
-          );
+          return IconThemeData(color: selected ? accent : onVariant, size: 24);
         }),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -451,6 +448,7 @@ class OneUiThemeExtension extends ThemeExtension<OneUiThemeExtension> {
   }
 }
 
+/// Access to the [OneUiThemeExtension] from a [BuildContext].
 extension OneUiThemeContext on BuildContext {
   OneUiThemeExtension get oneUi =>
       Theme.of(this).extension<OneUiThemeExtension>() ??

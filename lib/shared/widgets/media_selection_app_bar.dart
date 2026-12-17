@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 
-class MediaSelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
+/// Media Selection App Bar.
+class MediaSelectionAppBar extends StatelessWidget
+    implements PreferredSizeWidget {
   const MediaSelectionAppBar({
     super.key,
     required this.selectedCount,
@@ -75,6 +77,7 @@ class MediaSelectionAppBar extends StatelessWidget implements PreferredSizeWidge
   }
 }
 
+/// Animated Media Selection App Bar.
 class AnimatedMediaSelectionAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   const AnimatedMediaSelectionAppBar({

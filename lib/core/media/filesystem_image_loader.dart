@@ -4,11 +4,9 @@ import 'dart:ui' as ui;
 
 import 'package:social_gallery/core/media/jxl_codec.dart';
 
+/// Filesystem Image Dimensions.
 class FilesystemImageDimensions {
-  const FilesystemImageDimensions({
-    required this.width,
-    required this.height,
-  });
+  const FilesystemImageDimensions({required this.width, required this.height});
 
   final int width;
   final int height;
@@ -17,7 +15,10 @@ class FilesystemImageDimensions {
 /// Bytes typically enough for codec headers / EXIF dimension probes.
 const _headerProbeBytes = 256 * 1024;
 
-Future<Uint8List?> _readFilePrefix(File file, {int maxBytes = _headerProbeBytes}) async {
+Future<Uint8List?> _readFilePrefix(
+  File file, {
+  int maxBytes = _headerProbeBytes,
+}) async {
   final length = await file.length();
   if (length <= 0) return null;
   final raf = await file.open();
@@ -29,6 +30,7 @@ Future<Uint8List?> _readFilePrefix(File file, {int maxBytes = _headerProbeBytes}
   }
 }
 
+/// Read Filesystem Image Dimensions.
 Future<FilesystemImageDimensions?> readFilesystemImageDimensions(
   String path,
 ) async {
@@ -78,6 +80,7 @@ Future<FilesystemImageDimensions?> _dimensionsFromBytes(Uint8List bytes) async {
   }
 }
 
+/// Read Filesystem Thumbnail Bytes.
 Future<Uint8List?> readFilesystemThumbnailBytes(
   String path, {
   int maxEdge = 256,

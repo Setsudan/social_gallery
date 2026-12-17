@@ -6,7 +6,7 @@ import 'package:social_gallery/features/settings/settings_providers.dart';
 import 'package:social_gallery/domain/models/media_item.dart';
 import 'package:social_gallery/domain/models/organize_models.dart';
 import 'package:social_gallery/domain/usecases/build_organize_queue.dart';
-import 'package:social_gallery/shared/pagination/paginated_list_notifier.dart';
+import 'package:social_gallery/app/providers/feed_refresh_providers.dart';
 
 /// Riverpod state for the organize swipe session (queue, undo, trash review).
 final organizeControllerProvider =

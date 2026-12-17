@@ -9,6 +9,7 @@ import 'package:social_gallery/core/sync/gallery_sync_controller.dart';
 import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 import 'package:social_gallery/features/onboarding/onboarding_carousel.dart';
 
+/// Startup screen.
 class StartupScreen extends ConsumerStatefulWidget {
   const StartupScreen({super.key});
 
@@ -60,7 +61,9 @@ class _StartupScreenState extends ConsumerState<StartupScreen> {
     }
 
     if (usesFilesystemGallery) {
-      final rootPath = ref.read(preferencesRepositoryProvider).desktopGalleryRootPath;
+      final rootPath = ref
+          .read(preferencesRepositoryProvider)
+          .desktopGalleryRootPath;
       if (rootPath == null || rootPath.isEmpty) {
         setState(() {
           _checking = false;
@@ -103,9 +106,7 @@ class _StartupScreenState extends ConsumerState<StartupScreen> {
   @override
   Widget build(BuildContext context) {
     if (_checking) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_showOnboarding) {

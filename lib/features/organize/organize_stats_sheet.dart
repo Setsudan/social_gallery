@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/domain/models/organize_models.dart';
 
+/// Organize Stats Sheet.
 class OrganizeStatsSheet extends StatelessWidget {
   const OrganizeStatsSheet({super.key, required this.stats});
 
@@ -38,9 +39,18 @@ class OrganizeStatsSheet extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
-            _StatRow(label: l10n.organizeStatProcessed, value: '${stats.processedCount}'),
-            _StatRow(label: l10n.organizeStatDeleted, value: '${stats.deletedCount}'),
-            _StatRow(label: l10n.organizeStatLiked, value: '${stats.likedCount}'),
+            _StatRow(
+              label: l10n.organizeStatProcessed,
+              value: '${stats.processedCount}',
+            ),
+            _StatRow(
+              label: l10n.organizeStatDeleted,
+              value: '${stats.deletedCount}',
+            ),
+            _StatRow(
+              label: l10n.organizeStatLiked,
+              value: '${stats.likedCount}',
+            ),
             _StatRow(
               label: l10n.organizeStatSpaceSaved,
               value: _formatBytes(stats.savedBytes),

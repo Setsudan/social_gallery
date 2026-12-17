@@ -164,7 +164,8 @@ class LocationIndexController extends StateNotifier<LocationIndexState> {
   }
 }
 
+/// Riverpod provider for location index controller.
 final locationIndexControllerProvider =
     StateNotifierProvider<LocationIndexController, LocationIndexState>(
-  (ref) => LocationIndexController(ref),
-);
+      (ref) => LocationIndexController(ref),
+    );

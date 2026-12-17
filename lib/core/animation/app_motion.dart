@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:social_gallery/app/providers.dart';
+import 'package:social_gallery/features/settings/settings_providers.dart';
 
 /// Scales animation timing from user settings and system accessibility.
 class AppMotion {

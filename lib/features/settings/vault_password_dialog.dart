@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/core/theme/one_ui_theme.dart';
 
+/// Show Vault Password Dialog.
 Future<String?> showVaultPasswordDialog(
   BuildContext context, {
   required bool isNewPassword,
@@ -97,10 +98,7 @@ class _VaultPasswordDialogState extends State<_VaultPasswordDialog> {
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.actionCancel),
           ),
-        FilledButton(
-          onPressed: _submit,
-          child: Text(l10n.actionOk),
-        ),
+        FilledButton(onPressed: _submit, child: Text(l10n.actionOk)),
       ],
     );
   }

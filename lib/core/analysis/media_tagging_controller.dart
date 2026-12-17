@@ -3,26 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:social_gallery/app/providers/data_providers.dart';
 import 'package:social_gallery/core/analysis/media_analysis_service.dart';
-
-class MediaTaggingScanState {
-  const MediaTaggingScanState({
-    this.isScanning = false,
-    this.scanned = 0,
-    this.total = 0,
-    this.error,
-  });
-
-  final bool isScanning;
-  final int scanned;
-  final int total;
-  final String? error;
-
-  double get progress => total == 0 ? 0 : scanned / total;
-}
+import 'package:social_gallery/core/analysis/scan_progress_state.dart';
 
 /// Incrementally tags searchable library photos for object and color search.
-class MediaTaggingController extends StateNotifier<MediaTaggingScanState> {
-  MediaTaggingController(this._ref) : super(const MediaTaggingScanState());
+class MediaTaggingController extends StateNotifier<ScanProgressState> {
+  MediaTaggingController(this._ref) : super(const ScanProgressState());
 
   final Ref _ref;
   bool _runQueued = false;
@@ -60,7 +45,7 @@ class MediaTaggingController extends StateNotifier<MediaTaggingScanState> {
 
   Future<void> startScan() async {
     if (state.isScanning) return;
-    state = const MediaTaggingScanState(isScanning: true);
+    state = const ScanProgressState(isScanning: true);
 
     try {
       final mediaRepo = _ref.read(mediaRepositoryProvider);
@@ -72,17 +57,12 @@ class MediaTaggingController extends StateNotifier<MediaTaggingScanState> {
       final photos = items.where((item) => !item.isVideo).toList();
       final pending = photos
           .where(
-            (item) => MediaAnalysisService.needsTaggingScan(
-              item.id,
-              cached[item.id],
-            ),
+            (item) =>
+                MediaAnalysisService.needsTaggingScan(item.id, cached[item.id]),
           )
           .toList();
 
-      state = MediaTaggingScanState(
-        isScanning: true,
-        total: pending.length,
-      );
+      state = ScanProgressState(isScanning: true, total: pending.length);
 
       var scanned = 0;
       for (final item in pending) {
@@ -92,7 +72,7 @@ class MediaTaggingController extends StateNotifier<MediaTaggingScanState> {
           await analysisRepo.saveResult(result);
         }
         scanned++;
-        state = MediaTaggingScanState(
+        state = ScanProgressState(
           isScanning: true,
           scanned: scanned,
           total: pending.length,
@@ -102,13 +82,13 @@ class MediaTaggingController extends StateNotifier<MediaTaggingScanState> {
         }
       }
 
-      state = MediaTaggingScanState(
+      state = ScanProgressState(
         isScanning: false,
         scanned: pending.length,
         total: pending.length,
       );
     } catch (e) {
-      state = MediaTaggingScanState(isScanning: false, error: e.toString());
+      state = ScanProgressState(isScanning: false, error: e.toString());
     } finally {
       if (_runQueued) {
         _runQueued = false;
@@ -118,7 +98,8 @@ class MediaTaggingController extends StateNotifier<MediaTaggingScanState> {
   }
 }
 
+/// Riverpod provider for media tagging controller.
 final mediaTaggingControllerProvider =
-    StateNotifierProvider<MediaTaggingController, MediaTaggingScanState>(
-  (ref) => MediaTaggingController(ref),
-);
+    StateNotifierProvider<MediaTaggingController, ScanProgressState>(
+      (ref) => MediaTaggingController(ref),
+    );

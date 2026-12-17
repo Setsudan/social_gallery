@@ -1,3 +1,4 @@
+/// Hamming Distance.
 int hammingDistance(String a, String b) {
   if (a.length != b.length) return a.length;
   var dist = 0;

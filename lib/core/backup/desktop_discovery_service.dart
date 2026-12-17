@@ -13,8 +13,7 @@ Future<RawDatagramSocket> mdnsDatagramSocketFactory(
   bool reusePort = true,
   int ttl = 1,
 }) {
-  final allowReusePort =
-      reusePort && !kIsWeb && !Platform.isAndroid;
+  final allowReusePort = reusePort && !kIsWeb && !Platform.isAndroid;
   return RawDatagramSocket.bind(
     host,
     port,
@@ -36,8 +35,8 @@ class DesktopDiscoveryService {
     );
     await client.start();
 
+    final completer = Completer<DiscoveredDesktop?>();
     try {
-      final completer = Completer<DiscoveredDesktop?>();
       Timer? timer;
 
       timer = Timer(timeout, () {
@@ -83,11 +82,11 @@ class DesktopDiscoveryService {
         timer.cancel();
         completer.complete(null);
       }
-
-      return completer.future;
     } finally {
       client.stop();
     }
+
+    return completer.future;
   }
 
   Future<String?> _resolveHost(MDnsClient client, String host) async {

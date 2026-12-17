@@ -28,10 +28,12 @@ import 'package:social_gallery/domain/usecases/score_low_quality.dart';
 import 'package:social_gallery/domain/usecases/suggest_keep_best.dart';
 import 'package:social_gallery/domain/usecases/travel_mode_use_case.dart';
 
+/// Riverpod provider for shared preferences.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('SharedPreferences not initialized');
 });
 
+/// Riverpod provider for database.
 final databaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase();
   ref.onDispose(database.close);
@@ -39,14 +41,18 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return database;
 });
 
+/// Riverpod provider for media permission service.
 final mediaPermissionServiceProvider = Provider(
   (ref) => MediaPermissionService(),
 );
 
+/// Riverpod provider for storage access service.
 final storageAccessServiceProvider = Provider((ref) => StorageAccessService());
 
+/// Riverpod provider for biometric service.
 final biometricServiceProvider = Provider((ref) => BiometricService());
 
+/// Riverpod provider for folder unlock store.
 final folderUnlockStoreProvider = ChangeNotifierProvider<FolderUnlockStore>((
   ref,
 ) {
@@ -55,18 +61,22 @@ final folderUnlockStoreProvider = ChangeNotifierProvider<FolderUnlockStore>((
   return store;
 });
 
+/// Riverpod provider for preferences repository.
 final preferencesRepositoryProvider = Provider((ref) {
   return PreferencesRepository(ref.watch(sharedPreferencesProvider));
 });
 
+/// Riverpod provider for photo manager datasource.
 final photoManagerDatasourceProvider = Provider(
   (ref) => PhotoManagerDatasource(ref.watch(preferencesRepositoryProvider)),
 );
 
+/// Riverpod provider for media sync repository.
 final mediaSyncRepositoryProvider = Provider((ref) {
   return MediaSyncRepository(ref.watch(databaseProvider));
 });
 
+/// Riverpod provider for media sync service.
 final mediaSyncServiceProvider = Provider((ref) {
   return MediaSyncService(
     ref.watch(mediaSyncRepositoryProvider),
@@ -75,6 +85,7 @@ final mediaSyncServiceProvider = Provider((ref) {
   );
 });
 
+/// Riverpod provider for media repository.
 final mediaRepositoryProvider = Provider((ref) {
   return MediaRepository(
     ref.watch(databaseProvider),
@@ -84,28 +95,36 @@ final mediaRepositoryProvider = Provider((ref) {
   );
 });
 
+/// Riverpod provider for folder repository.
 final folderRepositoryProvider = Provider((ref) {
   return FolderRepository(ref.watch(databaseProvider));
 });
 
+/// Riverpod provider for travel mode repository.
 final travelModeRepositoryProvider = Provider((ref) {
   return TravelModeRepository(ref.watch(databaseProvider));
 });
 
+/// Riverpod provider for travel mode use case.
 final travelModeUseCaseProvider = Provider((ref) {
   return TravelModeUseCase(ref.watch(travelModeRepositoryProvider));
 });
 
+/// Riverpod provider for cache service.
 final cacheServiceProvider = Provider((ref) => CacheService());
 
+/// Riverpod provider for thumbnail warmup service.
 final thumbnailWarmupServiceProvider = Provider(
   (ref) => ThumbnailWarmupService(),
 );
 
+/// Riverpod provider for find duplicate groups.
 final findDuplicateGroupsProvider = Provider((ref) => FindDuplicateGroups());
 
+/// Riverpod provider for suggest keep best.
 final suggestKeepBestProvider = Provider((ref) => SuggestKeepBest());
 
+/// Riverpod provider for organize repository.
 final organizeRepositoryProvider = Provider((ref) {
   return OrganizeRepository(ref.watch(sharedPreferencesProvider));
 });
@@ -115,18 +134,24 @@ final organizeBatchSizeProvider = StateProvider<int>((ref) {
   return ref.read(organizeRepositoryProvider).batchSize;
 });
 
+/// Riverpod provider for media analysis repository.
 final mediaAnalysisRepositoryProvider = Provider((ref) {
   return MediaAnalysisRepository(ref.watch(databaseProvider));
 });
 
+/// Riverpod provider for media analysis service.
 final mediaAnalysisServiceProvider = Provider((ref) => MediaAnalysisService());
 
+/// Riverpod provider for build organize queue.
 final buildOrganizeQueueProvider = Provider((ref) => BuildOrganizeQueue());
 
+/// Riverpod provider for find similar groups.
 final findSimilarGroupsProvider = Provider((ref) => FindSimilarGroups());
 
+/// Riverpod provider for score low quality.
 final scoreLowQualityProvider = Provider((ref) => ScoreLowQuality());
 
+/// Riverpod provider for compute shooting stats.
 final computeShootingStatsProvider = Provider((ref) => ComputeShootingStats());
 
 /// Reactive stream of all folders ordered by name.

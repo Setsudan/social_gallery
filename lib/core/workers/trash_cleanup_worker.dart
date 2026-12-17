@@ -6,9 +6,13 @@ import 'package:social_gallery/data/repositories/media_repository.dart';
 import 'package:social_gallery/data/repositories/preferences_repository.dart';
 import 'package:workmanager/workmanager.dart';
 
+/// Trash Cleanup Task Name.
 const trashCleanupTaskName = 'trash_cleanup_task';
+
+/// Trash Cleanup Unique Name.
 const trashCleanupUniqueName = 'trash_cleanup_periodic';
 
+/// Background Callback Dispatcher.
 @pragma('vm:entry-point')
 void backgroundCallbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
@@ -42,6 +46,7 @@ void backgroundCallbackDispatcher() {
 @pragma('vm:entry-point')
 void trashCleanupCallbackDispatcher() => backgroundCallbackDispatcher();
 
+/// Register Trash Cleanup Work.
 Future<void> registerTrashCleanupWork() async {
   await Workmanager().initialize(backgroundCallbackDispatcher);
   await Workmanager().registerPeriodicTask(
@@ -52,6 +57,7 @@ Future<void> registerTrashCleanupWork() async {
   );
 }
 
+/// Register Widget Refresh Work.
 Future<void> registerWidgetRefreshWork() async {
   if (!WidgetUpdateService.isSupported) return;
   await Workmanager().initialize(backgroundCallbackDispatcher);

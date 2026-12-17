@@ -6,8 +6,10 @@ import 'package:social_gallery/core/auth/folder_unlock_store.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/domain/models/folder_info.dart';
 
+/// Builds the gated child once the folder is unlocked.
 typedef FolderUnlockedBuilder = Widget Function(BuildContext context);
 
+/// Folder Lock Gate.
 class FolderLockGate extends ConsumerStatefulWidget {
   const FolderLockGate({
     super.key,

@@ -61,14 +61,10 @@ class DesktopImageLabeler {
       1,
       (_) => List.generate(
         _inputSize,
-        (y) => List.generate(
-          _inputSize,
-          (x) {
-            final pixel = resized.getPixel(x, y);
-            return [pixel.r.toInt(), pixel.g.toInt(), pixel.b.toInt()];
-          },
-          growable: false,
-        ),
+        (y) => List.generate(_inputSize, (x) {
+          final pixel = resized.getPixel(x, y);
+          return [pixel.r.toInt(), pixel.g.toInt(), pixel.b.toInt()];
+        }, growable: false),
         growable: false,
       ),
       growable: false,
@@ -109,8 +105,10 @@ class DesktopImageLabeler {
   }
 }
 
+/// Normalize Label.
 String normalizeLabel(String label) => label.trim().toLowerCase();
 
+/// Merge Normalized Labels.
 List<String> mergeNormalizedLabels(Iterable<String> labels) {
   final merged = <String>[];
   for (final label in labels) {

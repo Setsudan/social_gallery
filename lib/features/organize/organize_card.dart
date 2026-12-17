@@ -7,6 +7,7 @@ import 'package:social_gallery/domain/models/media_item.dart';
 import 'package:social_gallery/shared/widgets/asset_video_player.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 
+/// Organize Card.
 class OrganizeCard extends StatelessWidget {
   const OrganizeCard({
     super.key,

@@ -5,49 +5,33 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:social_gallery/app/providers.dart';
+import 'package:social_gallery/app/providers/data_providers.dart';
+import 'package:social_gallery/core/analysis/scan_progress_state.dart';
 import 'package:social_gallery/core/media/content_kind_classifier.dart';
 import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 import 'package:social_gallery/domain/models/media_analysis_result.dart';
 import 'package:social_gallery/domain/models/media_content_kind.dart';
 import 'package:social_gallery/domain/models/media_item.dart';
 
-class OcrIndexingScanState {
-  const OcrIndexingScanState({
-    this.isScanning = false,
-    this.scanned = 0,
-    this.total = 0,
-    this.error,
-  });
-
-  final bool isScanning;
-  final int scanned;
-  final int total;
-  final String? error;
-
-  double get progress => total == 0 ? 0 : scanned / total;
-}
-
 /// Incremental on-device OCR indexing for Explore text search and documents.
-class OcrIndexingController extends StateNotifier<OcrIndexingScanState> {
-  OcrIndexingController(this._ref) : super(const OcrIndexingScanState());
+class OcrIndexingController extends StateNotifier<ScanProgressState> {
+  OcrIndexingController(this._ref) : super(const ScanProgressState());
 
   final Ref _ref;
   static const _maxOcrChars = 4000;
 
-  bool get isAvailable =>
-      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  bool get isAvailable => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   Future<void> startScan() async {
     if (state.isScanning) return;
     if (!isAvailable) {
-      state = const OcrIndexingScanState(
+      state = const ScanProgressState(
         error: 'OCR is only available on Android and iOS',
       );
       return;
     }
 
-    state = const OcrIndexingScanState(isScanning: true);
+    state = const ScanProgressState(isScanning: true);
 
     try {
       final mediaRepo = _ref.read(mediaRepositoryProvider);
@@ -60,10 +44,7 @@ class OcrIndexingController extends StateNotifier<OcrIndexingScanState> {
           .where((item) => !(cached[item.id]?.hasOcr ?? false))
           .toList();
 
-      state = OcrIndexingScanState(
-        isScanning: true,
-        total: pending.length,
-      );
+      state = ScanProgressState(isScanning: true, total: pending.length);
 
       final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
       var scanned = 0;
@@ -76,18 +57,16 @@ class OcrIndexingController extends StateNotifier<OcrIndexingScanState> {
           final truncated = ocrText == null || ocrText.isEmpty
               ? ''
               : (ocrText.length > _maxOcrChars
-                  ? ocrText.substring(0, _maxOcrChars)
-                  : ocrText);
+                    ? ocrText.substring(0, _maxOcrChars)
+                    : ocrText);
 
-          final result = (existing ??
-                  MediaAnalysisResult(
-                    mediaId: item.id,
-                    scannedAt: now,
-                  ))
-              .copyWith(
-                ocrText: truncated.isEmpty ? null : truncated,
-                ocrScannedAt: now,
-              );
+          final result =
+              (existing ??
+                      MediaAnalysisResult(mediaId: item.id, scannedAt: now))
+                  .copyWith(
+                    ocrText: truncated.isEmpty ? null : truncated,
+                    ocrScannedAt: now,
+                  );
           await analysisRepo.saveResult(result);
 
           if (truncated.isNotEmpty &&
@@ -105,7 +84,7 @@ class OcrIndexingController extends StateNotifier<OcrIndexingScanState> {
           }
 
           scanned++;
-          state = OcrIndexingScanState(
+          state = ScanProgressState(
             isScanning: true,
             scanned: scanned,
             total: pending.length,
@@ -115,23 +94,17 @@ class OcrIndexingController extends StateNotifier<OcrIndexingScanState> {
         await recognizer.close();
       }
 
-      state = OcrIndexingScanState(
+      state = ScanProgressState(
         isScanning: false,
         scanned: pending.length,
         total: pending.length,
       );
     } catch (e) {
-      state = OcrIndexingScanState(
-        isScanning: false,
-        error: e.toString(),
-      );
+      state = ScanProgressState(isScanning: false, error: e.toString());
     }
   }
 
-  Future<String?> _recognize(
-    TextRecognizer recognizer,
-    MediaItem item,
-  ) async {
+  Future<String?> _recognize(TextRecognizer recognizer, MediaItem item) async {
     try {
       File? tempFile;
       String path;
@@ -148,9 +121,7 @@ class OcrIndexingController extends StateNotifier<OcrIndexingScanState> {
             const ThumbnailSize(1024, 1024),
           );
           if (bytes == null || bytes.isEmpty) return null;
-          tempFile = File(
-            '${Directory.systemTemp.path}/sg_ocr_${item.id}.jpg',
-          );
+          tempFile = File('${Directory.systemTemp.path}/sg_ocr_${item.id}.jpg');
           await tempFile.writeAsBytes(bytes);
           path = tempFile.path;
         } else {
@@ -170,7 +141,8 @@ class OcrIndexingController extends StateNotifier<OcrIndexingScanState> {
   }
 }
 
+/// Riverpod provider for ocr indexing.
 final ocrIndexingProvider =
-    StateNotifierProvider<OcrIndexingController, OcrIndexingScanState>(
-  (ref) => OcrIndexingController(ref),
-);
+    StateNotifierProvider<OcrIndexingController, ScanProgressState>(
+      (ref) => OcrIndexingController(ref),
+    );

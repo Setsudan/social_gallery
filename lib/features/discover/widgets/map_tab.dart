@@ -12,7 +12,9 @@ import 'package:social_gallery/features/discover/locations_providers.dart';
 import 'package:social_gallery/shared/navigation/media_viewer_session.dart';
 import 'package:social_gallery/shared/widgets/empty_state.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+/// Map Tab.
 class MapTab extends ConsumerStatefulWidget {
   const MapTab({super.key});
 
@@ -48,10 +50,7 @@ class _MapTabState extends ConsumerState<MapTab>
           .toList();
       final bounds = LatLngBounds.fromPoints(points);
       _mapController.fitCamera(
-        CameraFit.bounds(
-          bounds: bounds,
-          padding: const EdgeInsets.all(48),
-        ),
+        CameraFit.bounds(bounds: bounds, padding: const EdgeInsets.all(48)),
       );
       _fittedBounds = true;
       _fittedClusterCount = clusters.length;
@@ -126,12 +125,7 @@ class _MapTabState extends ConsumerState<MapTab>
                       item: item,
                       onTap: () {
                         Navigator.of(context).pop();
-                        openMediaViewer(
-                          context,
-                          ref,
-                          items: items,
-                          item: item,
-                        );
+                        openMediaViewer(context, ref, items: items, item: item);
                       },
                     );
                   },
@@ -184,7 +178,10 @@ class _MapTabState extends ConsumerState<MapTab>
           );
         }).toList();
 
-        final center = LatLng(clusters.first.latitude, clusters.first.longitude);
+        final center = LatLng(
+          clusters.first.latitude,
+          clusters.first.longitude,
+        );
 
         return FlutterMap(
           mapController: _mapController,
@@ -207,10 +204,7 @@ class _MapTabState extends ConsumerState<MapTab>
                   _showItemsSheet(items);
                 },
                 onMarkerTap: (marker) {
-                  final items = _itemsForMarkers(
-                    [marker],
-                    clustersByPoint,
-                  );
+                  final items = _itemsForMarkers([marker], clustersByPoint);
                   _showItemsSheet(items);
                 },
               ),
@@ -219,12 +213,11 @@ class _MapTabState extends ConsumerState<MapTab>
               alignment: AttributionAlignment.bottomRight,
               attributions: [
                 TextSourceAttribution(
-                  'OpenStreetMap',
-                  onTap: () {},
-                ),
-                TextSourceAttribution(
-                  'CARTO',
-                  onTap: () {},
+                  AppMapConfig.attributionText,
+                  onTap: () => launchUrl(
+                    AppMapConfig.attributionUrl,
+                    mode: LaunchMode.externalApplication,
+                  ),
                 ),
               ],
             ),
@@ -269,10 +262,7 @@ class _MapPin extends StatelessWidget {
 }
 
 class _MapThumbnailTile extends StatelessWidget {
-  const _MapThumbnailTile({
-    required this.item,
-    required this.onTap,
-  });
+  const _MapThumbnailTile({required this.item, required this.onTap});
 
   final MediaItem item;
   final VoidCallback onTap;

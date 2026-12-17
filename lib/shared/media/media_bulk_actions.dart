@@ -14,6 +14,7 @@ import 'package:social_gallery/domain/models/media_item.dart';
 import 'package:social_gallery/shared/widgets/folder_picker_sheet.dart';
 import 'package:social_gallery/shared/pagination/paginated_list_notifier.dart';
 
+/// Confirm Bulk Trash Dialog.
 Future<bool> confirmBulkTrashDialog(BuildContext context, int count) async {
   final l10n = context.l10n;
   final confirmed = await showDialog<bool>(
@@ -36,6 +37,7 @@ Future<bool> confirmBulkTrashDialog(BuildContext context, int count) async {
   return confirmed == true;
 }
 
+/// Resolve Selected Media.
 Future<List<MediaItem>> resolveSelectedMedia(
   WidgetRef ref,
   Set<int> selectedIds,
@@ -43,6 +45,7 @@ Future<List<MediaItem>> resolveSelectedMedia(
   return ref.read(mediaRepositoryProvider).getMediaByIds(selectedIds);
 }
 
+/// Bulk Trash.
 Future<void> bulkTrash(
   WidgetRef ref,
   BuildContext context,
@@ -66,6 +69,7 @@ Future<void> bulkTrash(
   onDone?.call();
 }
 
+/// Bulk Move.
 Future<void> bulkMove(
   WidgetRef ref,
   BuildContext context,
@@ -89,8 +93,9 @@ Future<void> bulkMove(
 
   if (useHaptics) AppHaptics.light();
   final items = await resolveSelectedMedia(ref, selectedIds);
-  final moved =
-      await ref.read(mediaRepositoryProvider).moveMedia(items, targetPath);
+  final moved = await ref
+      .read(mediaRepositoryProvider)
+      .moveMedia(items, targetPath);
   if (!context.mounted) return;
 
   final l10n = context.l10n;
@@ -100,8 +105,8 @@ Future<void> bulkMove(
         moved == items.length
             ? l10n.snackbarMovedItems(moved)
             : moved == 0
-                ? l10n.snackbarMoveFailed
-                : l10n.snackbarMovedPartial(moved, items.length),
+            ? l10n.snackbarMoveFailed
+            : l10n.snackbarMovedPartial(moved, items.length),
       ),
     ),
   );
@@ -110,6 +115,7 @@ Future<void> bulkMove(
   onDone?.call();
 }
 
+/// Bulk Favorite.
 Future<void> bulkFavorite(
   WidgetRef ref,
   Set<int> selectedIds,
@@ -127,6 +133,7 @@ Future<void> bulkFavorite(
   onDone?.call();
 }
 
+/// Create Album And Move.
 Future<void> createAlbumAndMove(
   WidgetRef ref,
   BuildContext context,
@@ -185,6 +192,7 @@ Future<void> createAlbumAndMove(
   onDone?.call();
 }
 
+/// Resolve Media File.
 Future<File?> resolveMediaFile(MediaItem item) async {
   if (usesFilesystemGallery) {
     final file = File(item.uri);
@@ -198,6 +206,7 @@ Future<File?> resolveMediaFile(MediaItem item) async {
   return file;
 }
 
+/// Bulk Share.
 Future<void> bulkShare(
   WidgetRef ref,
   BuildContext context,
@@ -217,9 +226,9 @@ Future<void> bulkShare(
 
   if (!context.mounted) return;
   if (files.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.snackbarShareFailed)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.snackbarShareFailed)));
     return;
   }
 
@@ -228,6 +237,7 @@ Future<void> bulkShare(
   onDone?.call();
 }
 
+/// Copy Media To Clipboard.
 Future<void> copyMediaToClipboard(
   WidgetRef ref,
   BuildContext context,
@@ -249,18 +259,18 @@ Future<void> copyMediaToClipboard(
 
   if (!supportsImageClipboard) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.snackbarCopyFailed)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.snackbarCopyFailed)));
     return;
   }
 
   final file = await resolveMediaFile(item);
   if (file == null) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.snackbarCopyFailed)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.snackbarCopyFailed)));
     return;
   }
 
@@ -278,12 +288,13 @@ Future<void> copyMediaToClipboard(
     );
   } catch (_) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.snackbarCopyFailed)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.snackbarCopyFailed)));
   }
 }
 
+/// Set Media As Wallpaper.
 Future<void> setMediaAsWallpaper(
   WidgetRef ref,
   BuildContext context,

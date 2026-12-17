@@ -34,24 +34,28 @@ ImageMetricsBundle? computeAllImageMetrics(Uint8List bytes) {
   );
 }
 
+/// Compute D Hash.
 String computeDHash(Uint8List bytes) {
   final decoded = decodeRasterImage(bytes);
   if (decoded == null) return '';
   return _dHashFromImage(decoded);
 }
 
+/// Compute Blur Score.
 double computeBlurScore(Uint8List bytes) {
   final decoded = decodeRasterImage(bytes);
   if (decoded == null) return 0;
   return _blurScoreFromImage(decoded);
 }
 
+/// Compute Exposure Score.
 double computeExposureScore(Uint8List bytes) {
   final decoded = decodeRasterImage(bytes);
   if (decoded == null) return 128;
   return _exposureScoreFromImage(decoded);
 }
 
+/// Compute Is Solid Color.
 bool computeIsSolidColor(Uint8List bytes) {
   final decoded = decodeRasterImage(bytes);
   if (decoded == null) return false;

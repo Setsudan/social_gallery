@@ -15,9 +15,11 @@ import 'package:social_gallery/shared/pagination/pagination_controller.dart';
 
 export 'pagination_controller.dart';
 
+/// Paginated Media Warmup.
 typedef PaginatedMediaWarmup =
     void Function(Iterable<String> uris, {int limit});
 
+/// Riverpod provider for paginated media warmup.
 final paginatedMediaWarmupProvider = Provider<PaginatedMediaWarmup>(
   (ref) => warmPaginatedMediaUris,
 );
@@ -113,6 +115,7 @@ class HomeFeedPaginatedNotifier
   }
 }
 
+/// Riverpod provider for home feed paginated.
 final homeFeedPaginatedProvider =
     NotifierProvider.autoDispose<
       HomeFeedPaginatedNotifier,
@@ -140,6 +143,7 @@ class GalleryPaginatedNotifier
   );
 }
 
+/// Riverpod provider for gallery paginated.
 final galleryPaginatedProvider =
     NotifierProvider.autoDispose<
       GalleryPaginatedNotifier,
@@ -171,6 +175,7 @@ class ExplorePaginatedNotifier
   );
 }
 
+/// Riverpod provider for explore paginated.
 final explorePaginatedProvider = NotifierProvider.autoDispose
     .family<
       ExplorePaginatedNotifier,
@@ -199,6 +204,7 @@ class FavoritesPaginatedNotifier
   );
 }
 
+/// Riverpod provider for favorites paginated.
 final favoritesPaginatedProvider =
     NotifierProvider.autoDispose<
       FavoritesPaginatedNotifier,
@@ -226,6 +232,7 @@ class FolderMediaPaginatedNotifier
   );
 }
 
+/// Riverpod provider for folder media paginated.
 final folderMediaPaginatedProvider = NotifierProvider.autoDispose
     .family<
       FolderMediaPaginatedNotifier,
@@ -233,6 +240,7 @@ final folderMediaPaginatedProvider = NotifierProvider.autoDispose
       String
     >(FolderMediaPaginatedNotifier.new);
 
+/// Content Kind Paginated Notifier.
 class ContentKindPaginatedNotifier
     extends
         AutoDisposeFamilyNotifier<
@@ -269,6 +277,7 @@ class ContentKindPaginatedNotifier
   );
 }
 
+/// Riverpod provider for content kind paginated.
 final contentKindPaginatedProvider = NotifierProvider.autoDispose
     .family<
       ContentKindPaginatedNotifier,

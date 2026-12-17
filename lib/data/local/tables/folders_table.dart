@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
   name: 'folders_follow_biometric',
   columns: {#followStatus, #isBiometricLocked},
 )
+/// Folders.
 class Folders extends Table {
   TextColumn get path => text()();
   TextColumn get name => text()();

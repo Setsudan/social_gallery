@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:social_gallery/core/utils/haptics.dart';
 
+/// Discover Stub screen.
 class DiscoverStubScreen extends StatelessWidget {
   const DiscoverStubScreen({
     super.key,

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:social_gallery/app/providers/data_providers.dart';
 import 'package:social_gallery/core/analysis/media_analysis_controller.dart';
 import 'package:social_gallery/core/analysis/media_analysis_service.dart';
+import 'package:social_gallery/core/analysis/scan_progress_state.dart';
 import 'package:social_gallery/data/repositories/media_analysis_repository.dart';
 import 'package:social_gallery/data/repositories/media_repository.dart';
 import 'package:social_gallery/domain/models/media_analysis_result.dart';
@@ -46,8 +47,8 @@ class _AnalysisService extends Fake implements MediaAnalysisService {
 
 void main() {
   test('scan progress is zero for an empty library', () {
-    expect(const MediaAnalysisScanState().progress, 0);
-    expect(const MediaAnalysisScanState(scanned: 2, total: 4).progress, 0.5);
+    expect(const ScanProgressState().progress, 0);
+    expect(const ScanProgressState(scanned: 2, total: 4).progress, 0.5);
   });
 
   test(

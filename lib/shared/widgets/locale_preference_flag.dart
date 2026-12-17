@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:social_gallery/core/l10n/app_locale_preference.dart';
 
+/// Locale Preference Flag.
 class LocalePreferenceFlag extends StatelessWidget {
   const LocalePreferenceFlag({
     super.key,

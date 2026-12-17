@@ -5,6 +5,7 @@ import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 import 'package:social_gallery/data/repositories/preferences_repository.dart';
 import 'package:social_gallery/l10n/app_localizations.dart';
 
+/// Pick Desktop Gallery Root Folder.
 Future<String?> pickDesktopGalleryRootFolder(AppLocalizations l10n) async {
   if (!usesFilesystemGallery) return null;
   return FilePicker.platform.getDirectoryPath(
@@ -12,6 +13,7 @@ Future<String?> pickDesktopGalleryRootFolder(AppLocalizations l10n) async {
   );
 }
 
+/// Save Desktop Gallery Root Path.
 Future<bool> saveDesktopGalleryRootPath(
   PreferencesRepository prefs,
   String path,
@@ -21,6 +23,7 @@ Future<bool> saveDesktopGalleryRootPath(
   return true;
 }
 
+/// Gallery Root Display Value.
 String galleryRootDisplayValue(String? path, AppLocalizations l10n) {
   if (path == null || path.isEmpty) return l10n.valueNotSet;
   final segments = path.split(RegExp(r'[/\\]'));

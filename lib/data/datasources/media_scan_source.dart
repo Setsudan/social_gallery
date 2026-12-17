@@ -13,4 +13,7 @@ abstract interface class MediaScanSource {
     GallerySyncProgressCallback? onProgress,
     required Future<void> Function(List<MediaItemsCompanion> chunk) onChunk,
   });
+
+  /// Invalidate any cached filesystem listing so the next sync re-scans.
+  void invalidateMediaFilesCache() {}
 }

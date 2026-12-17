@@ -13,6 +13,7 @@ import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 import 'package:social_gallery/domain/models/backup_state.dart';
 import 'package:social_gallery/shared/widgets/media_backup_badge.dart';
 
+/// Media Thumbnail.
 class MediaThumbnail extends StatefulWidget {
   const MediaThumbnail({
     super.key,

@@ -12,6 +12,7 @@ import 'package:social_gallery/shared/widgets/empty_state.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_subpage_scaffold.dart';
 
+/// Duplicates screen.
 class DuplicatesScreen extends ConsumerStatefulWidget {
   const DuplicatesScreen({super.key});
 
@@ -94,9 +95,7 @@ class _DuplicatesScreenState extends ConsumerState<DuplicatesScreen> {
     }
 
     final groups = scan.groups!;
-    return _selected == null
-        ? _buildGroupList(groups)
-        : _buildGroupDetail();
+    return _selected == null ? _buildGroupList(groups) : _buildGroupDetail();
   }
 
   Widget _buildGroupList(List<DuplicateGroup> groups) {

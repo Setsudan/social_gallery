@@ -3,11 +3,21 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Shared flutter_map tile and interaction settings.
+///
+/// Basemaps come from the OpenStreetMap standard tile server, run by the
+/// OpenStreetMap Foundation under the ODbL. Tiles are served up to zoom 19;
+/// zoom 20 is reached by overzooming the native tiles.
 abstract final class AppMapConfig {
   static const userAgentPackageName = 'one.launay.social_gallery';
 
-  static const _cartoVoyagerTemplate =
-      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  static const _osmStandardTemplate =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+  static const attributionText = '© OpenStreetMap contributors';
+
+  static final attributionUrl = Uri.parse(
+    'https://www.openstreetmap.org/copyright',
+  );
 
   static final interactionOptions = InteractionOptions(
     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
@@ -15,11 +25,9 @@ abstract final class AppMapConfig {
   );
 
   static TileLayer tileLayer(BuildContext context) => TileLayer(
-    urlTemplate: _cartoVoyagerTemplate,
-    subdomains: const ['a', 'b', 'c', 'd'],
-    retinaMode: RetinaMode.isHighDensity(context),
+    urlTemplate: _osmStandardTemplate,
     userAgentPackageName: userAgentPackageName,
-    maxNativeZoom: 20,
+    maxNativeZoom: 19,
     maxZoom: 20,
   );
 

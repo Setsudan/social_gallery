@@ -4,8 +4,10 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 
+/// Media Permission State values.
 enum MediaPermissionState { checking, granted, denied, limited }
 
+/// Handles runtime media and storage permission requests.
 class MediaPermissionService {
   Future<MediaPermissionState> check() async {
     if (usesFilesystemGallery) {

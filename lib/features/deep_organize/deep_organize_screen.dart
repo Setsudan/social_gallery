@@ -8,6 +8,7 @@ import 'package:social_gallery/features/discover/widgets/deep_organize_tools_lis
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_page_header.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_subpage_scaffold.dart';
 
+/// Deep Organize screen.
 class DeepOrganizeScreen extends ConsumerWidget {
   const DeepOrganizeScreen({super.key});
 
@@ -40,19 +41,23 @@ class DeepOrganizeScreen extends ConsumerWidget {
           FilledButton.icon(
             onPressed: isBusy
                 ? null
-                : () =>
-                    ref.read(mediaAnalysisControllerProvider.notifier).startScan(),
+                : () => ref
+                      .read(mediaAnalysisControllerProvider.notifier)
+                      .startScan(),
             icon: const Icon(Icons.document_scanner_outlined),
             label: Text(
-              scan.isScanning ? l10n.deepOrganizeScanning : l10n.deepOrganizeStartScan,
+              scan.isScanning
+                  ? l10n.deepOrganizeScanning
+                  : l10n.deepOrganizeStartScan,
             ),
           ),
           const SizedBox(height: OneUiSpacing.sm),
           OutlinedButton.icon(
             onPressed: isBusy
                 ? null
-                : () =>
-                    ref.read(mediaTaggingControllerProvider.notifier).startScan(),
+                : () => ref
+                      .read(mediaTaggingControllerProvider.notifier)
+                      .startScan(),
             icon: const Icon(Icons.image_search_outlined),
             label: Text(
               tagging.isScanning

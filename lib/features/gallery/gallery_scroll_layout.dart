@@ -4,6 +4,7 @@ import 'package:social_gallery/domain/usecases/group_media_by_period.dart';
 /// One lazy row in the gallery timeline (section title or a strip of tiles).
 enum GalleryTimelineRowKind { header, tiles, loader }
 
+/// Gallery Timeline Row.
 class GalleryTimelineRow {
   const GalleryTimelineRow.header({
     required this.rowKey,

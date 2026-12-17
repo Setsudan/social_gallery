@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/shared/widgets/empty_state.dart';
 
+/// Async Tab Body.
 class AsyncTabBody extends StatelessWidget {
   const AsyncTabBody({
     super.key,
@@ -51,10 +52,7 @@ class AsyncTabBody extends StatelessWidget {
     }
     if (isEmpty) {
       return empty ??
-          EmptyState(
-            title: l10n.emptyNothingHere,
-            icon: Icons.inbox_outlined,
-          );
+          EmptyState(title: l10n.emptyNothingHere, icon: Icons.inbox_outlined);
     }
     return child;
   }

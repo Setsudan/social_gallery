@@ -12,6 +12,7 @@ import 'package:social_gallery/shared/widgets/empty_state.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_subpage_scaffold.dart';
 
+/// Duplicate Review screen.
 class DuplicateReviewScreen extends ConsumerStatefulWidget {
   const DuplicateReviewScreen({super.key, required this.groupKey});
 
@@ -51,8 +52,9 @@ class _DuplicateReviewScreenState extends ConsumerState<DuplicateReviewScreen> {
     if (!hasAccess || !mounted) return;
 
     setState(() => _deleting = true);
-    final toDelete =
-        group.items.where((m) => selectedIds.contains(m.id)).toList();
+    final toDelete = group.items
+        .where((m) => selectedIds.contains(m.id))
+        .toList();
     final ok = await ref
         .read(mediaRepositoryProvider)
         .deleteFromDevice(toDelete);
@@ -116,98 +118,95 @@ class _DuplicateReviewScreenState extends ConsumerState<DuplicateReviewScreen> {
 
     final groups = scan.groups!;
     final group = _findGroup(groups);
-        if (group == null) {
-          return OneUiSubpageScaffold(
-            title: l10n.duplicateReviewTitle,
-            isEmpty: true,
-            empty: EmptyState(
-              title: l10n.duplicateReviewGroupNotFound,
-              icon: Icons.search_off,
-            ),
-            body: const SizedBox.shrink(),
-          );
-        }
+    if (group == null) {
+      return OneUiSubpageScaffold(
+        title: l10n.duplicateReviewTitle,
+        isEmpty: true,
+        empty: EmptyState(
+          title: l10n.duplicateReviewGroupNotFound,
+          icon: Icons.search_off,
+        ),
+        body: const SizedBox.shrink(),
+      );
+    }
 
-        _initSelection(group);
-        final selectedIds = _selectedIds!;
-        final keeper = ref.read(suggestKeepBestProvider)(group.items);
-        final columns = gridCrossAxisCountForWidth(
-          MediaQuery.sizeOf(context).width,
-        );
+    _initSelection(group);
+    final selectedIds = _selectedIds!;
+    final keeper = ref.read(suggestKeepBestProvider)(group.items);
+    final columns = gridCrossAxisCountForWidth(
+      MediaQuery.sizeOf(context).width,
+    );
 
-        return OneUiSubpageScaffold(
-          title: l10n.duplicateReviewTitle,
-          subtitle: l10n.duplicateReviewSubtitle,
-          actions: [
-            TextButton(
-              onPressed: selectedIds.isEmpty || _deleting
-                  ? null
-                  : () => _confirmDelete(group),
-              child: _deleting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.duplicateReviewDeleteCount(selectedIds.length)),
-            ),
-          ],
-          body: GridView.builder(
-              padding: const EdgeInsets.all(8),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              itemCount: group.items.length,
-              itemBuilder: (context, index) {
-                final media = group.items[index];
-                final isKeeper = media.id == keeper.id;
-                final selected = selectedIds.contains(media.id);
-                return GestureDetector(
-                  onTap: () {
-                    if (isKeeper) return;
-                    setState(() {
-                      if (selected) {
-                        selectedIds.remove(media.id);
-                      } else {
-                        selectedIds.add(media.id);
-                      }
-                    });
-                  },
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      MediaThumbnail(
-                        assetId: media.uri,
-                        showVideoBadge: media.isVideo,
+    return OneUiSubpageScaffold(
+      title: l10n.duplicateReviewTitle,
+      subtitle: l10n.duplicateReviewSubtitle,
+      actions: [
+        TextButton(
+          onPressed: selectedIds.isEmpty || _deleting
+              ? null
+              : () => _confirmDelete(group),
+          child: _deleting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l10n.duplicateReviewDeleteCount(selectedIds.length)),
+        ),
+      ],
+      body: GridView.builder(
+        padding: const EdgeInsets.all(8),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemCount: group.items.length,
+        itemBuilder: (context, index) {
+          final media = group.items[index];
+          final isKeeper = media.id == keeper.id;
+          final selected = selectedIds.contains(media.id);
+          return GestureDetector(
+            onTap: () {
+              if (isKeeper) return;
+              setState(() {
+                if (selected) {
+                  selectedIds.remove(media.id);
+                } else {
+                  selectedIds.add(media.id);
+                }
+              });
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                MediaThumbnail(
+                  assetId: media.uri,
+                  showVideoBadge: media.isVideo,
+                ),
+                if (isKeeper)
+                  Container(
+                    color: Colors.black26,
+                    child: Center(
+                      child: Chip(
+                        label: Text(l10n.actionKeep),
+                        backgroundColor: Colors.green,
                       ),
-                      if (isKeeper)
-                        Container(
-                          color: Colors.black26,
-                          child: Center(
-                            child: Chip(
-                              label: Text(l10n.actionKeep),
-                              backgroundColor: Colors.green,
-                            ),
-                          ),
-                        ),
-                      if (selected && !isKeeper)
-                        Container(
-                          color: Colors.red.withValues(alpha: 0.35),
-                          child: const Center(
-                            child: Icon(
-                              Icons.delete_outline,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
-                );
-              },
+                if (selected && !isKeeper)
+                  Container(
+                    color: Colors.red.withValues(alpha: 0.35),
+                    child: const Center(
+                      child: Icon(Icons.delete_outline, color: Colors.white),
+                    ),
+                  ),
+              ],
             ),
-        );
+          );
+        },
+      ),
+    );
   }
 }
 

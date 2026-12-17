@@ -9,6 +9,7 @@ enum OrganizeSwipeDirection { left, right, up, down }
 /// Restrict organize pool to all media, images only, or videos only.
 enum OrganizeMediaType { all, image, video }
 
+/// Storage serialization for [OrganizeMediaType].
 extension OrganizeMediaTypeStorage on OrganizeMediaType {
   String get storageValue {
     switch (this) {
@@ -22,6 +23,7 @@ extension OrganizeMediaTypeStorage on OrganizeMediaType {
   }
 }
 
+/// Organize Media Type From Storage.
 OrganizeMediaType organizeMediaTypeFromStorage(String value) {
   switch (value) {
     case 'image':
@@ -169,6 +171,7 @@ class OrganizeState {
 /// Action performed when the user completes an organize swipe.
 enum OrganizeSwipeAction { trash, favorite, keep, move }
 
+/// Storage serialization for [OrganizeSwipeAction].
 extension OrganizeSwipeActionStorage on OrganizeSwipeAction {
   String get storageValue => name;
 
@@ -279,11 +282,11 @@ class OrganizeGestureMapping {
   }
 
   Map<String, String> toJson() => {
-        'left': left.storageValue,
-        'right': right.storageValue,
-        'up': up.storageValue,
-        'down': down.storageValue,
-      };
+    'left': left.storageValue,
+    'right': right.storageValue,
+    'up': up.storageValue,
+    'down': down.storageValue,
+  };
 
   static OrganizeGestureMapping fromJson(Map<String, dynamic>? json) {
     if (json == null) return defaults;

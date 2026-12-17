@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:social_gallery/core/theme/one_ui_theme.dart';
 
+/// Empty State.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,

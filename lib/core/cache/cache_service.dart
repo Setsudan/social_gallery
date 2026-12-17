@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:social_gallery/core/cache/thumbnail_disk_cache.dart';
 
+/// Cache Service.
 class CacheService {
   Future<int> getCacheSizeBytes() async {
     var total = 0;

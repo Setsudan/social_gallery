@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:social_gallery/core/theme/one_ui_theme.dart';
 import 'package:social_gallery/shared/widgets/motion/pressable_scale.dart';
 
+/// Discover Hero Card.
 class DiscoverHeroCard extends StatelessWidget {
   const DiscoverHeroCard({
     super.key,
@@ -71,6 +72,7 @@ class DiscoverHeroCard extends StatelessWidget {
   }
 }
 
+/// Discover Hub Card.
 class DiscoverHubCard extends StatelessWidget {
   const DiscoverHubCard({
     super.key,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:social_gallery/app/providers.dart';
 import 'package:social_gallery/core/media/thumbnail_decode.dart';
@@ -50,8 +49,7 @@ class ExploreMosaicGrid extends ConsumerWidget {
       context,
     ).add(EdgeInsets.all(spacing));
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final contentWidth =
-        MediaQuery.sizeOf(context).width - padding.horizontal;
+    final contentWidth = MediaQuery.sizeOf(context).width - padding.horizontal;
     final smallLogical = (contentWidth - spacing * 2) / 3;
     final bigLogical = smallLogical * 2 + spacing;
     final smallThumbEdge = thumbnailDecodeEdge(
@@ -97,7 +95,8 @@ class ExploreMosaicGrid extends ConsumerWidget {
         return false;
       },
       child: ListView.builder(
-        scrollCacheExtent: ScrollCacheExtent.pixels(kMediaGridCacheExtent), controller: controller,
+        scrollCacheExtent: ScrollCacheExtent.pixels(kMediaGridCacheExtent),
+        controller: controller,
         padding: padding,
         addAutomaticKeepAlives: false,
         itemCount: listItemCount,
@@ -410,4 +409,3 @@ class _MosaicTile extends StatelessWidget {
     );
   }
 }
-

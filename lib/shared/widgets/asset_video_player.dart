@@ -6,6 +6,7 @@ import 'package:social_gallery/core/media/asset_media_loader.dart';
 import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 import 'package:video_player/video_player.dart';
 
+/// Asset Video Player.
 class AssetVideoPlayer extends StatefulWidget {
   const AssetVideoPlayer({
     super.key,

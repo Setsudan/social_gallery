@@ -14,8 +14,12 @@ import 'package:social_gallery/features/explore/explore_search_helpers.dart';
 import 'package:social_gallery/shared/navigation/tab_scroll_to_top.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 
+/// Explore Search Overlay.
 class ExploreSearchOverlay extends ConsumerStatefulWidget {
-  const ExploreSearchOverlay({super.key, this.initialQuery = const ExploreSearchQuery()});
+  const ExploreSearchOverlay({
+    super.key,
+    this.initialQuery = const ExploreSearchQuery(),
+  });
 
   final ExploreSearchQuery initialQuery;
 
@@ -37,24 +41,25 @@ class ExploreSearchOverlay extends ConsumerStatefulWidget {
             },
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
-              final curved = CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOutCubic,
-                reverseCurve: Curves.easeInCubic,
-              );
-              return SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(1, 0),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              );
-            },
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                    reverseCurve: Curves.easeInCubic,
+                  );
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(1, 0),
+                      end: Offset.zero,
+                    ).animate(curved),
+                    child: child,
+                  );
+                },
           ),
         )
         .whenComplete(() {
-      container.read(exploreSearchOverlayOpenProvider.notifier).state = false;
-    });
+          container.read(exploreSearchOverlayOpenProvider.notifier).state =
+              false;
+        });
   }
 
   @override
@@ -95,9 +100,9 @@ class _ExploreSearchOverlayState extends ConsumerState<ExploreSearchOverlay> {
 
   void _dismiss({required bool clearActiveSearch}) {
     AppHaptics.light();
-    Navigator.of(context).pop(
-      clearActiveSearch ? const ExploreSearchQuery() : null,
-    );
+    Navigator.of(
+      context,
+    ).pop(clearActiveSearch ? const ExploreSearchQuery() : null);
   }
 
   ExploreSearchQuery _buildQuery() {
@@ -132,64 +137,30 @@ class _ExploreSearchOverlayState extends ConsumerState<ExploreSearchOverlay> {
       _controller.clear();
     });
     AppHaptics.light();
-    Navigator.of(context).pop(
-      ExploreSearchQuery(labels: [label]),
-    );
+    Navigator.of(context).pop(ExploreSearchQuery(labels: [label]));
   }
 
   void _submitColor(String color) {
     setState(() => _selectedColor = color);
     AppHaptics.light();
-    Navigator.of(context).pop(
-      ExploreSearchQuery(color: color),
-    );
+    Navigator.of(context).pop(ExploreSearchQuery(color: color));
   }
 
   List<String> _folderSuggestions(AsyncValue<List<FolderInfo>> foldersAsync) {
     final folders = foldersAsync.valueOrNull ?? const <FolderInfo>[];
-    final names = folders
-        .where((folder) => folder.mediaCount > 0)
-        .map((folder) => folder.name)
-        .toSet()
-        .toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    final names =
+        folders
+            .where((folder) => folder.mediaCount > 0)
+            .map((folder) => folder.name)
+            .toSet()
+            .toList()
+          ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
     final typed = _controller.text.trim().toLowerCase();
     final filtered = typed.isEmpty
         ? names
-        : names
-            .where((name) => name.toLowerCase().contains(typed))
-            .toList();
+        : names.where((name) => name.toLowerCase().contains(typed)).toList();
     return filtered.take(12).toList();
-  }
-
-  String _localize(String key) {
-    final l10n = context.l10n;
-    return switch (key) {
-      'searchChipCat' => l10n.searchChipCat,
-      'searchChipDog' => l10n.searchChipDog,
-      'searchChipPerson' => l10n.searchChipPerson,
-      'searchChipFood' => l10n.searchChipFood,
-      'searchChipCar' => l10n.searchChipCar,
-      'searchChipFlower' => l10n.searchChipFlower,
-      'searchChipBottle' => l10n.searchChipBottle,
-      'searchChipBird' => l10n.searchChipBird,
-      'searchChipBeach' => l10n.searchChipBeach,
-      'searchChipMountain' => l10n.searchChipMountain,
-      'searchColorRed' => l10n.searchColorRed,
-      'searchColorOrange' => l10n.searchColorOrange,
-      'searchColorYellow' => l10n.searchColorYellow,
-      'searchColorGreen' => l10n.searchColorGreen,
-      'searchColorTeal' => l10n.searchColorTeal,
-      'searchColorBlue' => l10n.searchColorBlue,
-      'searchColorPurple' => l10n.searchColorPurple,
-      'searchColorPink' => l10n.searchColorPink,
-      'searchColorBrown' => l10n.searchColorBrown,
-      'searchColorBlack' => l10n.searchColorBlack,
-      'searchColorWhite' => l10n.searchColorWhite,
-      'searchColorGray' => l10n.searchColorGray,
-      _ => key,
-    };
   }
 
   @override
@@ -291,7 +262,7 @@ class _ExploreSearchOverlayState extends ConsumerState<ExploreSearchOverlay> {
               children: kExploreLabelChips.entries.map((entry) {
                 final label = entry.value;
                 return ActionChip(
-                  label: Text(_localize(entry.key)),
+                  label: Text(localizeExploreSearchKey(l10n, entry.key)),
                   onPressed: () => _submitLabel(label),
                   backgroundColor: colorScheme.surfaceContainer,
                   side: BorderSide.none,
@@ -316,7 +287,10 @@ class _ExploreSearchOverlayState extends ConsumerState<ExploreSearchOverlay> {
                 final swatch = kColorBucketColors[colorId]!;
                 final selected = _selectedColor == colorId;
                 return Tooltip(
-                  message: _localize(exploreSearchColorKey(colorId)),
+                  message: localizeExploreSearchKey(
+                    l10n,
+                    exploreSearchColorKey(colorId),
+                  ),
                   child: InkWell(
                     onTap: () => _submitColor(colorId),
                     customBorder: const CircleBorder(),
@@ -336,8 +310,9 @@ class _ExploreSearchOverlayState extends ConsumerState<ExploreSearchOverlay> {
                         boxShadow: selected
                             ? [
                                 BoxShadow(
-                                  color: colorScheme.primary
-                                      .withValues(alpha: 0.28),
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.28,
+                                  ),
                                   blurRadius: 8,
                                 ),
                               ]

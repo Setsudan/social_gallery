@@ -3,6 +3,7 @@ import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/core/l10n/l10n_labels.dart';
 import 'package:social_gallery/core/theme/accent_presets.dart';
 
+/// Onboarding Accent Swatch.
 class OnboardingAccentSwatch extends StatelessWidget {
   const OnboardingAccentSwatch({
     super.key,
@@ -32,7 +33,9 @@ class OnboardingAccentSwatch extends StatelessWidget {
             color: preset.color,
             shape: BoxShape.circle,
             border: Border.all(
-              color: selected ? theme.colorScheme.onSurface : Colors.transparent,
+              color: selected
+                  ? theme.colorScheme.onSurface
+                  : Colors.transparent,
               width: 2,
             ),
           ),

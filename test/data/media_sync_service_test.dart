@@ -41,6 +41,9 @@ class _ScanSource implements MediaScanSource {
       afterChunk?.call();
     }
   }
+
+  @override
+  void invalidateMediaFilesCache() {}
 }
 
 typedef VoidCallback = void Function();

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:social_gallery/core/animation/app_motion.dart';
 
+/// App Page Transition Kind values.
 enum AppPageTransitionKind { fade, slideHorizontal, slideVertical }
 
 const _shellPaths = {'/home', '/explore', '/discover'};
@@ -100,6 +101,7 @@ CustomTransitionPage<T> appTransitionPage<T>({
   );
 }
 
+/// One Ui Page Transitions Theme.
 const PageTransitionsTheme oneUiPageTransitionsTheme = PageTransitionsTheme(
   builders: {
     TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),

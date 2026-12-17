@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+/// Tracks which biometric-locked folders are unlocked this session.
 class FolderUnlockStore extends ChangeNotifier {
   final Set<String> _unlockedPaths = {};
 

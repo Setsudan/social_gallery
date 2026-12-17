@@ -30,7 +30,7 @@ class ExploreActiveSearchBar extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final summary = exploreSearchSummary(
       query: query,
-      localize: (key) => _localize(context, key),
+      localize: (key) => localizeExploreSearchKey(l10n, key),
     );
 
     return Material(
@@ -50,7 +50,10 @@ class ExploreActiveSearchBar extends StatelessWidget {
               Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 20,
+                    ),
                     tooltip: l10n.tooltipClearSearch,
                     onPressed: onBack,
                   ),
@@ -64,11 +67,13 @@ class ExploreActiveSearchBar extends StatelessWidget {
                           height: 48,
                           decoration: BoxDecoration(
                             color: colorScheme.surfaceContainerHighest,
-                            borderRadius:
-                                BorderRadius.circular(OneUiRadii.pill),
+                            borderRadius: BorderRadius.circular(
+                              OneUiRadii.pill,
+                            ),
                             border: Border.all(
-                              color:
-                                  colorScheme.outline.withValues(alpha: 0.22),
+                              color: colorScheme.outline.withValues(
+                                alpha: 0.22,
+                              ),
                             ),
                           ),
                           child: Padding(
@@ -129,7 +134,10 @@ class ExploreActiveSearchBar extends StatelessWidget {
                       for (final label in query.labels)
                         InputChip(
                           label: Text(
-                            _localize(context, exploreSearchLabelKey(label)),
+                            localizeExploreSearchKey(
+                              l10n,
+                              exploreSearchLabelKey(label),
+                            ),
                           ),
                           onDeleted: onRemoveLabel,
                           visualDensity: VisualDensity.compact,
@@ -137,13 +145,12 @@ class ExploreActiveSearchBar extends StatelessWidget {
                       if (query.color != null)
                         InputChip(
                           avatar: CircleAvatar(
-                            backgroundColor:
-                                kColorBucketColors[query.color!],
+                            backgroundColor: kColorBucketColors[query.color!],
                             radius: 8,
                           ),
                           label: Text(
-                            _localize(
-                              context,
+                            localizeExploreSearchKey(
+                              l10n,
                               exploreSearchColorKey(query.color!),
                             ),
                           ),
@@ -159,34 +166,5 @@ class ExploreActiveSearchBar extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _localize(BuildContext context, String key) {
-    final l10n = context.l10n;
-    return switch (key) {
-      'searchChipCat' => l10n.searchChipCat,
-      'searchChipDog' => l10n.searchChipDog,
-      'searchChipPerson' => l10n.searchChipPerson,
-      'searchChipFood' => l10n.searchChipFood,
-      'searchChipCar' => l10n.searchChipCar,
-      'searchChipFlower' => l10n.searchChipFlower,
-      'searchChipBottle' => l10n.searchChipBottle,
-      'searchChipBird' => l10n.searchChipBird,
-      'searchChipBeach' => l10n.searchChipBeach,
-      'searchChipMountain' => l10n.searchChipMountain,
-      'searchColorRed' => l10n.searchColorRed,
-      'searchColorOrange' => l10n.searchColorOrange,
-      'searchColorYellow' => l10n.searchColorYellow,
-      'searchColorGreen' => l10n.searchColorGreen,
-      'searchColorTeal' => l10n.searchColorTeal,
-      'searchColorBlue' => l10n.searchColorBlue,
-      'searchColorPurple' => l10n.searchColorPurple,
-      'searchColorPink' => l10n.searchColorPink,
-      'searchColorBrown' => l10n.searchColorBrown,
-      'searchColorBlack' => l10n.searchColorBlack,
-      'searchColorWhite' => l10n.searchColorWhite,
-      'searchColorGray' => l10n.searchColorGray,
-      _ => key,
-    };
   }
 }

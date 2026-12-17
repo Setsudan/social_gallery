@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:social_gallery/app/providers.dart';
+import 'package:social_gallery/app/providers/data_providers.dart';
 import 'package:social_gallery/domain/models/recent_search.dart';
 
+/// Riverpod provider for recent searches.
 final recentSearchesProvider =
     NotifierProvider<RecentSearchesNotifier, List<RecentSearch>>(
-  RecentSearchesNotifier.new,
-);
+      RecentSearchesNotifier.new,
+    );
 
+/// Stores and manages the explore recent-search list.
 class RecentSearchesNotifier extends Notifier<List<RecentSearch>> {
   @override
   List<RecentSearch> build() {

@@ -19,6 +19,7 @@ import 'package:social_gallery/features/organize/organize_folder_strip.dart';
 import 'package:social_gallery/features/organize/organize_stats_sheet.dart';
 import 'package:social_gallery/features/organize/organize_trash_review_sheet.dart';
 
+/// Organize screen.
 class OrganizeScreen extends ConsumerWidget {
   const OrganizeScreen({super.key});
 
@@ -27,8 +28,7 @@ class OrganizeScreen extends ConsumerWidget {
     final state = ref.watch(organizeControllerProvider);
     final controller = ref.read(organizeControllerProvider.notifier);
     final allFolders = ref.watch(allFoldersProvider).valueOrNull ?? [];
-    final recentPaths =
-        ref.read(organizeRepositoryProvider).recentFolderPaths;
+    final recentPaths = ref.read(organizeRepositoryProvider).recentFolderPaths;
     final sortedFolders = sortFoldersByRecent(allFolders, recentPaths);
 
     return PopScope(
@@ -138,9 +138,9 @@ class OrganizeScreen extends ConsumerWidget {
     }
     final moved = await controller.moveToFolder(folderPath);
     if (!moved && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.organizeMoveFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.organizeMoveFailed)));
     }
   }
 

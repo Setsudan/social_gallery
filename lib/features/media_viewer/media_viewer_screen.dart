@@ -6,6 +6,7 @@ import 'package:social_gallery/core/platform/desktop_gallery_platform.dart';
 import 'package:social_gallery/shared/widgets/fullscreen_media_content.dart';
 import 'package:social_gallery/shared/widgets/nav_back_leading.dart';
 
+/// Media Viewer screen.
 class MediaViewerScreen extends ConsumerStatefulWidget {
   const MediaViewerScreen({
     super.key,

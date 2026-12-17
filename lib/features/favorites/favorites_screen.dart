@@ -7,6 +7,7 @@ import 'package:social_gallery/shared/widgets/empty_state.dart';
 import 'package:social_gallery/shared/widgets/media_grid.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_tab_page_scaffold.dart';
 
+/// Favorites screen.
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
 
@@ -36,8 +37,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       _scrollController.position,
       isLoading: paginated.isLoading,
       hasMore: paginated.hasMore,
-      loadMore: () =>
-          ref.read(favoritesPaginatedProvider.notifier).loadMore(),
+      loadMore: () => ref.read(favoritesPaginatedProvider.notifier).loadMore(),
     );
   }
 
@@ -75,12 +75,8 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         controller: _scrollController,
         items: items,
         isLoadingMore: paginated.isLoading && items.isNotEmpty,
-        onTap: (item) => openMediaViewer(
-          context,
-          ref,
-          items: items,
-          item: item,
-        ),
+        onTap: (item) =>
+            openMediaViewer(context, ref, items: items, item: item),
       ),
     );
   }

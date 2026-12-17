@@ -10,6 +10,7 @@ import 'package:social_gallery/shared/widgets/empty_state.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_subpage_scaffold.dart';
 
+/// Likes Review screen.
 class LikesReviewScreen extends ConsumerStatefulWidget {
   const LikesReviewScreen({super.key});
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:social_gallery/core/media/jxl_codec.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 
+/// Folder Avatar.
 class FolderAvatar extends StatefulWidget {
   const FolderAvatar({
     super.key,
@@ -93,8 +94,7 @@ class _FolderAvatarState extends State<FolderAvatar> {
             child: buildFilesystemImage(
               file: File(path),
               fit: BoxFit.cover,
-              cacheWidth: (widget.size *
-                      MediaQuery.devicePixelRatioOf(context))
+              cacheWidth: (widget.size * MediaQuery.devicePixelRatioOf(context))
                   .ceil()
                   .clamp(48, 256),
               errorBuilder: (context, error, stackTrace) =>
@@ -110,10 +110,10 @@ class _FolderAvatarState extends State<FolderAvatar> {
           height: widget.size,
           child: MediaThumbnail(
             assetId: cover,
-            maxThumbnailEdge: (widget.size *
-                    MediaQuery.devicePixelRatioOf(context))
-                .ceil()
-                .clamp(48, 128),
+            maxThumbnailEdge:
+                (widget.size * MediaQuery.devicePixelRatioOf(context))
+                    .ceil()
+                    .clamp(48, 128),
           ),
         ),
       );

@@ -1,5 +1,6 @@
 import 'package:social_gallery/data/local/app_database.dart';
 
+/// Persists scanned media rows into the local database.
 class MediaSyncRepository {
   MediaSyncRepository(this._database);
 

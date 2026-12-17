@@ -147,6 +147,7 @@ class ReverseGeocodingService {
   }
 }
 
+/// Nominatim Address Result.
 class NominatimAddressResult {
   const NominatimAddressResult({
     this.countryCode,

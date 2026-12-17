@@ -12,11 +12,13 @@ import 'package:social_gallery/shared/widgets/motion/pressable_scale.dart';
 const int _kAlbumCoverExistsCacheLimit = 512;
 final Map<String, bool> _albumCoverExistsCache = <String, bool>{};
 
+/// Debug Reset Album Cover Exists Cache.
 @visibleForTesting
 void debugResetAlbumCoverExistsCache() {
   _albumCoverExistsCache.clear();
 }
 
+/// Album Cover Local File Path.
 String? albumCoverLocalFilePath(String uri) {
   final trimmed = uri.trim();
   if (trimmed.isEmpty) return null;
@@ -30,6 +32,7 @@ String? albumCoverLocalFilePath(String uri) {
   return path;
 }
 
+/// Album Cover Uri Is Local File.
 bool albumCoverUriIsLocalFile(String uri) {
   final cached = _albumCoverExistsCache[uri];
   if (cached != null) return cached;
@@ -43,6 +46,7 @@ bool albumCoverUriIsLocalFile(String uri) {
   return exists;
 }
 
+/// Album Cover Tile.
 class AlbumCoverTile extends StatelessWidget {
   const AlbumCoverTile({
     super.key,

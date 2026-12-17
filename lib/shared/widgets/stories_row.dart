@@ -6,6 +6,7 @@ import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 /// Avatar (64) + gap (4) + label (~14) + vertical list padding (12).
 const double kStoriesRowHeight = 98;
 
+/// Stories Row.
 class StoriesRow extends StatelessWidget {
   const StoriesRow({
     super.key,

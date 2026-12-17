@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/core/theme/one_ui_theme.dart';
 
+/// Onboarding Shell.
 class OnboardingShell extends StatelessWidget {
   const OnboardingShell({
     super.key,
@@ -54,10 +55,7 @@ class OnboardingShell extends StatelessWidget {
                   else
                     const SizedBox(width: 48),
                   Expanded(
-                    child: _OnboardingDots(
-                      count: pageCount,
-                      index: pageIndex,
-                    ),
+                    child: _OnboardingDots(count: pageCount, index: pageIndex),
                   ),
                   if (showSkip && onSkip != null)
                     TextButton(

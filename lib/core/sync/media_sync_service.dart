@@ -4,6 +4,7 @@ import 'package:social_gallery/data/mappers/media_sync_merge.dart';
 import 'package:social_gallery/data/repositories/media_sync_repository.dart';
 import 'package:social_gallery/data/repositories/preferences_repository.dart';
 
+/// Coordinates device library scans and persists them to the database.
 class MediaSyncService {
   MediaSyncService(
     this._mediaSyncRepository,
@@ -20,6 +21,10 @@ class MediaSyncService {
     bool Function()? shouldCancel,
     GallerySyncProgressCallback? onProgress,
   }) async {
+    // Fresh file listing per sync — the datasource caches it between
+    // loadFolders and scanAllMedia within the same run.
+    _scanSource.invalidateMediaFilesCache();
+
     final followStatusByFolderPath = await _mediaSyncRepository
         .getFolderFollowStatuses();
     final existingStateByMediaId = await _mediaSyncRepository.getMergeState();

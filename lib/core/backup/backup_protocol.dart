@@ -17,6 +17,7 @@ class BackupProtocol {
   static String encodeJson(Map<String, dynamic> data) => jsonEncode(data);
 }
 
+/// Health Response.
 class HealthResponse {
   const HealthResponse({
     required this.status,
@@ -51,18 +52,17 @@ class HealthResponse {
   bool get supportsLibrary => capabilities.contains('library');
 }
 
+/// Pair Request.
 class PairRequest {
   const PairRequest({required this.pin, required this.deviceName});
 
-  Map<String, dynamic> toJson() => {
-    'pin': pin,
-    'deviceName': deviceName,
-  };
+  Map<String, dynamic> toJson() => {'pin': pin, 'deviceName': deviceName};
 
   final String pin;
   final String deviceName;
 }
 
+/// Pair Response.
 class PairResponse {
   const PairResponse({
     required this.token,
@@ -83,6 +83,7 @@ class PairResponse {
   final String desktopName;
 }
 
+/// Backup Init Item.
 class BackupInitItem {
   const BackupInitItem({
     required this.id,
@@ -136,6 +137,7 @@ class BackupInitItem {
   );
 }
 
+/// Backup Init Response.
 class BackupInitResponse {
   const BackupInitResponse({required this.sessions});
 
@@ -151,6 +153,7 @@ class BackupInitResponse {
   final List<BackupSession> sessions;
 }
 
+/// Backup Session.
 class BackupSession {
   const BackupSession({
     required this.mediaId,
@@ -174,6 +177,7 @@ class BackupSession {
   final bool alreadyExists;
 }
 
+/// Backup Complete Request.
 class BackupCompleteRequest {
   const BackupCompleteRequest({
     required this.sessionId,
@@ -189,6 +193,7 @@ class BackupCompleteRequest {
   final String checksum;
 }
 
+/// Backup Complete Response.
 class BackupCompleteResponse {
   const BackupCompleteResponse({
     required this.success,
@@ -216,6 +221,7 @@ class BackupCompleteResponse {
   }
 }
 
+/// Backup Reconcile Item.
 class BackupReconcileItem {
   const BackupReconcileItem({
     required this.id,
@@ -256,6 +262,7 @@ class BackupReconcileItem {
   final bool isVault;
 }
 
+/// Backup Reconcile Status values.
 enum BackupReconcileStatus {
   present,
   missing,
@@ -269,11 +276,9 @@ enum BackupReconcileStatus {
   }
 }
 
+/// Backup Reconcile Result.
 class BackupReconcileResult {
-  const BackupReconcileResult({
-    required this.mediaId,
-    required this.status,
-  });
+  const BackupReconcileResult({required this.mediaId, required this.status});
 
   factory BackupReconcileResult.fromJson(Map<String, dynamic> json) {
     return BackupReconcileResult(
@@ -288,6 +293,7 @@ class BackupReconcileResult {
   final BackupReconcileStatus status;
 }
 
+/// Backup Reconcile Response.
 class BackupReconcileResponse {
   const BackupReconcileResponse({required this.results});
 
@@ -303,6 +309,7 @@ class BackupReconcileResponse {
   final List<BackupReconcileResult> results;
 }
 
+/// Backup Verify Status values.
 enum BackupVerifyStatus {
   present,
   missing;
@@ -315,11 +322,9 @@ enum BackupVerifyStatus {
   }
 }
 
+/// Backup Verify Result.
 class BackupVerifyResult {
-  const BackupVerifyResult({
-    required this.mediaId,
-    required this.status,
-  });
+  const BackupVerifyResult({required this.mediaId, required this.status});
 
   factory BackupVerifyResult.fromJson(Map<String, dynamic> json) {
     return BackupVerifyResult(
@@ -334,6 +339,7 @@ class BackupVerifyResult {
   final BackupVerifyStatus status;
 }
 
+/// Backup Verify Response.
 class BackupVerifyResponse {
   const BackupVerifyResponse({required this.results});
 
@@ -349,6 +355,7 @@ class BackupVerifyResponse {
   final List<BackupVerifyResult> results;
 }
 
+/// Discovered Desktop.
 class DiscoveredDesktop {
   const DiscoveredDesktop({
     required this.host,
@@ -361,6 +368,7 @@ class DiscoveredDesktop {
   final String deviceName;
 }
 
+/// Backup Storage Kind values.
 enum BackupStorageKind {
   plain,
   vault;
@@ -373,6 +381,7 @@ enum BackupStorageKind {
   String get jsonValue => name;
 }
 
+/// Vault Register Request.
 class VaultRegisterRequest {
   const VaultRegisterRequest({required this.password});
 
@@ -381,6 +390,7 @@ class VaultRegisterRequest {
   final String password;
 }
 
+/// Vault Register Response.
 class VaultRegisterResponse {
   const VaultRegisterResponse({required this.success});
 
@@ -391,6 +401,7 @@ class VaultRegisterResponse {
   final bool success;
 }
 
+/// Vault Unlock Request.
 class VaultUnlockRequest {
   const VaultUnlockRequest({required this.password});
 
@@ -399,6 +410,7 @@ class VaultUnlockRequest {
   final String password;
 }
 
+/// Vault Unlock Response.
 class VaultUnlockResponse {
   const VaultUnlockResponse({
     required this.vaultToken,
@@ -416,6 +428,7 @@ class VaultUnlockResponse {
   final int expiresAtMs;
 }
 
+/// Library Catalog Item.
 class LibraryCatalogItem {
   const LibraryCatalogItem({
     required this.mediaId,
@@ -451,6 +464,7 @@ class LibraryCatalogItem {
   final int? syncedAtMs;
 }
 
+/// Library Catalog Folder.
 class LibraryCatalogFolder {
   const LibraryCatalogFolder({
     required this.folderName,
@@ -471,6 +485,7 @@ class LibraryCatalogFolder {
   final bool isVault;
 }
 
+/// Library Catalog Response.
 class LibraryCatalogResponse {
   const LibraryCatalogResponse({
     required this.folders,
@@ -500,11 +515,9 @@ class LibraryCatalogResponse {
   final String? nextCursor;
 }
 
+/// Library Stream Init Request.
 class LibraryStreamInitRequest {
-  const LibraryStreamInitRequest({
-    required this.mediaId,
-    this.vaultToken,
-  });
+  const LibraryStreamInitRequest({required this.mediaId, this.vaultToken});
 
   Map<String, dynamic> toJson() => {
     'mediaId': mediaId,
@@ -515,6 +528,7 @@ class LibraryStreamInitRequest {
   final String? vaultToken;
 }
 
+/// Library Stream Init Response.
 class LibraryStreamInitResponse {
   const LibraryStreamInitResponse({
     required this.sessionId,

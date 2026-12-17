@@ -12,6 +12,7 @@ import 'package:social_gallery/core/theme/one_ui_theme.dart';
 import 'package:social_gallery/shared/widgets/motion/staggered_entrance.dart';
 import 'package:social_gallery/l10n/app_localizations.dart';
 
+/// Travel Mode List screen.
 class TravelModeListScreen extends ConsumerWidget {
   const TravelModeListScreen({super.key});
 
@@ -119,10 +120,8 @@ class TravelModeListScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => EmptyState(
-          title: l10n.travelModeErrorLoad,
-          message: e.toString(),
-        ),
+        error: (e, _) =>
+            EmptyState(title: l10n.travelModeErrorLoad, message: e.toString()),
       ),
     );
   }

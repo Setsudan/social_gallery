@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// App Locale Preference values.
 enum AppLocalePreference {
   system,
   en,
@@ -58,6 +59,7 @@ enum AppLocalePreference {
   }
 }
 
+/// Flag Emoji For Country Code.
 String flagEmojiForCountryCode(String countryCode) {
   final normalized = countryCode.toUpperCase();
   if (normalized.length != 2) return '';

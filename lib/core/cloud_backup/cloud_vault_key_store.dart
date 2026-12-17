@@ -13,9 +13,10 @@ abstract class CloudSecureKv {
   Future<void> delete(String key);
 }
 
+/// Flutter Cloud Secure Kv.
 class FlutterCloudSecureKv implements CloudSecureKv {
   FlutterCloudSecureKv([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
@@ -30,6 +31,7 @@ class FlutterCloudSecureKv implements CloudSecureKv {
   Future<void> delete(String key) => _storage.delete(key: key);
 }
 
+/// Memory Cloud Secure Kv.
 class MemoryCloudSecureKv implements CloudSecureKv {
   final Map<String, String> _map = {};
 
@@ -46,7 +48,7 @@ class MemoryCloudSecureKv implements CloudSecureKv {
 /// One-time PBKDF2 key setup for cloud encryption. Salt never rotates after register.
 class CloudVaultKeyStore {
   CloudVaultKeyStore({CloudSecureKv? storage})
-      : _storage = storage ?? FlutterCloudSecureKv();
+    : _storage = storage ?? FlutterCloudSecureKv();
 
   static const _passwordKey = 'cloud_vault_password';
   static const _saltKey = 'cloud_vault_salt_b64';

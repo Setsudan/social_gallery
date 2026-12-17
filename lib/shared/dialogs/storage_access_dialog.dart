@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:social_gallery/app/providers.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 
+/// Ensure All Files Access.
 Future<bool> ensureAllFilesAccess(BuildContext context, WidgetRef ref) async {
   final storage = ref.read(storageAccessServiceProvider);
   if (await storage.hasAllFilesAccess()) {

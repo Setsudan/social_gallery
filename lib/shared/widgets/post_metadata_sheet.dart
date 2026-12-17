@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/domain/models/media_item.dart';
 
+/// Post Metadata Sheet.
 class PostMetadataSheet extends StatelessWidget {
   const PostMetadataSheet({super.key, required this.media, this.fileSizeLabel});
 
@@ -33,7 +34,10 @@ class PostMetadataSheet extends StatelessWidget {
                 ),
               ),
             ),
-            Text(l10n.metadataTitle, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              l10n.metadataTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 16),
             _row(context, l10n.metadataFilename, media.displayName),
             if (media.width != null && media.height != null)

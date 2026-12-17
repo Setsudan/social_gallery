@@ -9,6 +9,7 @@ import 'package:social_gallery/domain/models/folder_info.dart';
 import 'package:social_gallery/domain/models/media_item.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 
+/// Show Album Cover Picker Sheet.
 Future<String?> showAlbumCoverPickerSheet({
   required BuildContext context,
   required WidgetRef ref,
@@ -87,7 +88,8 @@ class _AlbumCoverPickerSheet extends ConsumerWidget {
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final item = items[index];
-                    final isCurrent = currentCover != null &&
+                    final isCurrent =
+                        currentCover != null &&
                         currentCover.isNotEmpty &&
                         currentCover == item.uri;
 
@@ -142,10 +144,7 @@ class _CoverPickerTile extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                MediaThumbnail(
-                  assetId: item.uri,
-                  showVideoBadge: item.isVideo,
-                ),
+                MediaThumbnail(assetId: item.uri, showVideoBadge: item.isVideo),
                 if (isCurrent)
                   Align(
                     alignment: Alignment.topRight,

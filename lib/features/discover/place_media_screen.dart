@@ -8,6 +8,7 @@ import 'package:social_gallery/shared/widgets/empty_state.dart';
 import 'package:social_gallery/shared/widgets/media_grid.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_subpage_scaffold.dart';
 
+/// Place Media screen.
 class PlaceMediaScreen extends ConsumerWidget {
   const PlaceMediaScreen({
     super.key,
@@ -22,7 +23,9 @@ class PlaceMediaScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final snapshotAsync = ref.watch(locationLibrarySnapshotProvider);
     final l10n = context.l10n;
-    final title = locality == countryName ? countryName : '$locality, $countryName';
+    final title = locality == countryName
+        ? countryName
+        : '$locality, $countryName';
 
     return snapshotAsync.when(
       loading: () => OneUiSubpageScaffold(
@@ -55,12 +58,8 @@ class PlaceMediaScreen extends ConsumerWidget {
           ),
           body: MediaGrid(
             items: items,
-            onTap: (item) => openMediaViewer(
-              context,
-              ref,
-              items: items,
-              item: item,
-            ),
+            onTap: (item) =>
+                openMediaViewer(context, ref, items: items, item: item),
           ),
         );
       },

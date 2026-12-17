@@ -6,6 +6,7 @@ import 'package:social_gallery/domain/models/desktop_gallery_grid_size.dart';
 import 'package:social_gallery/domain/models/organize_models.dart';
 import 'package:social_gallery/l10n/app_localizations.dart';
 
+/// App Theme Variant Label.
 String appThemeVariantLabel(AppLocalizations l10n, AppThemeVariant variant) {
   return switch (variant) {
     AppThemeVariant.system => l10n.themeSystemDefault,
@@ -16,6 +17,7 @@ String appThemeVariantLabel(AppLocalizations l10n, AppThemeVariant variant) {
   };
 }
 
+/// Accent Preset Label.
 String accentPresetLabel(AppLocalizations l10n, Color color) {
   final id = AccentPresets.idFor(color);
   return switch (id) {
@@ -30,6 +32,7 @@ String accentPresetLabel(AppLocalizations l10n, Color color) {
   };
 }
 
+/// Desktop Gallery Grid Size Label.
 String desktopGalleryGridSizeLabel(
   AppLocalizations l10n,
   DesktopGalleryGridSize size,
@@ -41,6 +44,7 @@ String desktopGalleryGridSizeLabel(
   };
 }
 
+/// Desktop Gallery Grid Size Subtitle.
 String desktopGalleryGridSizeSubtitle(
   AppLocalizations l10n,
   DesktopGalleryGridSize size,
@@ -52,6 +56,7 @@ String desktopGalleryGridSizeSubtitle(
   };
 }
 
+/// Font Size Label.
 String fontSizeLabel(AppLocalizations l10n, double factor) {
   if (factor < 0.9) return l10n.fontSizeSmall;
   if (factor < 1.1) return l10n.fontSizeNormal;
@@ -59,6 +64,7 @@ String fontSizeLabel(AppLocalizations l10n, double factor) {
   return l10n.fontSizeExtraLarge;
 }
 
+/// Animation Speed Label.
 String animationSpeedLabel(AppLocalizations l10n, double speed) {
   if (speed <= 0.01) return l10n.animationSpeedInstant;
   if (speed < 0.75) return l10n.animationSpeedFast;
@@ -66,6 +72,7 @@ String animationSpeedLabel(AppLocalizations l10n, double speed) {
   return l10n.animationSpeedSlow;
 }
 
+/// App Locale Preference Label.
 String appLocalePreferenceLabel(
   AppLocalizations l10n,
   AppLocalePreference preference,
@@ -77,7 +84,7 @@ String appLocalePreferenceLabel(
   };
 }
 
-
+/// Organize Swipe Action Label.
 String organizeSwipeActionLabel(
   AppLocalizations l10n,
   OrganizeSwipeAction action,
@@ -90,6 +97,7 @@ String organizeSwipeActionLabel(
   };
 }
 
+/// Organize Swipe Direction Label.
 String organizeSwipeDirectionLabel(
   AppLocalizations l10n,
   OrganizeSwipeDirection direction,
@@ -102,6 +110,7 @@ String organizeSwipeDirectionLabel(
   };
 }
 
+/// Organize Gesture Mapping Summary.
 String organizeGestureMappingSummary(
   AppLocalizations l10n,
   OrganizeGestureMapping mapping,

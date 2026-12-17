@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:social_gallery/app/providers.dart';
@@ -14,6 +13,7 @@ import 'package:social_gallery/shared/widgets/empty_state.dart';
 import 'package:social_gallery/shared/widgets/motion/staggered_entrance.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_page_header.dart';
 
+/// Locked Albums screen.
 class LockedAlbumsScreen extends ConsumerWidget {
   const LockedAlbumsScreen({super.key});
 

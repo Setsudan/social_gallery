@@ -4,6 +4,7 @@ import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/features/discover/discover_providers.dart';
 import 'package:social_gallery/shared/widgets/one_ui/one_ui_subpage_scaffold.dart';
 
+/// Shooting Stats screen.
 class ShootingStatsScreen extends ConsumerStatefulWidget {
   const ShootingStatsScreen({super.key});
 
@@ -70,7 +71,10 @@ class _ShootingStatsScreenState extends ConsumerState<ShootingStatsScreen> {
             const SizedBox(height: 16),
             _StatTile(l10n.shootingStatsPhotos, '${stats.photoCount}'),
             _StatTile(l10n.shootingStatsVideos, '${stats.videoCount}'),
-            _StatTile(l10n.shootingStatsScreenshots, '${stats.screenshotCount}'),
+            _StatTile(
+              l10n.shootingStatsScreenshots,
+              '${stats.screenshotCount}',
+            ),
             _StatTile(l10n.shootingStatsLiked, '${stats.likedCount}'),
             _StatTile(l10n.shootingStatsFolders, '${stats.folderCount}'),
             _StatTile(
@@ -142,9 +146,9 @@ class _Heatmap extends StatelessWidget {
             width: 28,
             height: 28,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(
-                alpha: 0.15 + intensity * 0.85,
-              ),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.15 + intensity * 0.85),
               borderRadius: BorderRadius.circular(4),
             ),
             alignment: Alignment.center,

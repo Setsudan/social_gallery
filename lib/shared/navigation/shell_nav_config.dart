@@ -3,7 +3,11 @@ import 'package:social_gallery/l10n/app_localizations.dart';
 
 /// Bottom shell branch indices (see [StatefulShellRoute] in router.dart).
 const int kShellTabHome = 0;
+
+/// K Shell Tab Explore.
 const int kShellTabExplore = 1;
+
+/// K Shell Tab Discover.
 const int kShellTabDiscover = 2;
 
 /// One bottom-nav or sidebar item mapped to a shell branch index.
@@ -25,6 +29,7 @@ class ShellNavDestination {
   final bool filledWhenSelected;
 }
 
+/// Shell Nav Destinations.
 List<ShellNavDestination> shellNavDestinations({
   required bool galleryViewMode,
   required AppLocalizations l10n,
@@ -84,6 +89,7 @@ List<ShellNavDestination> shellNavDestinations({
   ];
 }
 
+/// Nav Index For Branch.
 int? navIndexForBranch(
   int branchIndex, {
   required bool galleryViewMode,
@@ -98,12 +104,14 @@ int? navIndexForBranch(
   return null;
 }
 
+/// Branch Index For Nav.
 int branchIndexForNav(
   int navIndex, {
   required bool galleryViewMode,
   required AppLocalizations l10n,
 }) {
-  return shellNavDestinations(galleryViewMode: galleryViewMode, l10n: l10n)
-      .firstWhere((dest) => dest.navIndex == navIndex)
-      .branchIndex;
+  return shellNavDestinations(
+    galleryViewMode: galleryViewMode,
+    l10n: l10n,
+  ).firstWhere((dest) => dest.navIndex == navIndex).branchIndex;
 }

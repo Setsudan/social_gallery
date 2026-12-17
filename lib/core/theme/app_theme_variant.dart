@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+/// App Theme Variant values.
 enum AppThemeVariant { system, light, solar, dark, darkOled }
 
+/// Resolve App Theme Variant.
 AppThemeVariant resolveAppThemeVariant(
   AppThemeVariant stored,
   Brightness platform,
@@ -12,6 +14,7 @@ AppThemeVariant resolveAppThemeVariant(
       : AppThemeVariant.light;
 }
 
+/// App Theme Variant From String.
 AppThemeVariant appThemeVariantFromString(String value) {
   return switch (value) {
     'light' => AppThemeVariant.light,
@@ -22,6 +25,7 @@ AppThemeVariant appThemeVariantFromString(String value) {
   };
 }
 
+/// App Theme Variant To String.
 String appThemeVariantToString(AppThemeVariant variant) {
   return switch (variant) {
     AppThemeVariant.system => 'system',

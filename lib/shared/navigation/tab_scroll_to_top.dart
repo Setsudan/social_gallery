@@ -10,6 +10,7 @@ final tabScrollToTopProvider = StateProvider.family<int, int>(
   (ref, tabIndex) => 0,
 );
 
+/// Notify Tab Scroll To Top.
 void notifyTabScrollToTop(WidgetRef ref, int tabIndex) {
   ref.read(tabScrollToTopProvider(tabIndex).notifier).update((n) => n + 1);
 }
@@ -17,6 +18,7 @@ void notifyTabScrollToTop(WidgetRef ref, int tabIndex) {
 /// Incremented when the Explore tab is selected (switch or re-tap).
 final exploreSearchResetProvider = StateProvider<int>((ref) => 0);
 
+/// Notify Explore Search Reset.
 void notifyExploreSearchReset(WidgetRef ref) {
   ref.read(exploreSearchResetProvider.notifier).update((n) => n + 1);
 }
@@ -27,6 +29,7 @@ final exploreSearchOverlayOpenProvider = StateProvider<bool>((ref) => false);
 /// True while Gallery multi-select mode is active (hides shell bottom nav).
 final gallerySelectionActiveProvider = StateProvider<bool>((ref) => false);
 
+/// Animate Scroll Controller To Top.
 Future<void> animateScrollControllerToTop(
   ScrollController controller,
   AppMotion motion,
@@ -39,6 +42,7 @@ Future<void> animateScrollControllerToTop(
   );
 }
 
+/// Listen For Tab Scroll To Top.
 void listenForTabScrollToTop(
   WidgetRef ref,
   int tabIndex,
@@ -63,6 +67,7 @@ const double kShellNavLabelHideScrollOffset = 72;
 /// Scroll below this offset to show nav labels again.
 const double kShellNavLabelShowScrollOffset = 8;
 
+/// Shell Nav Labels Expanded For Offset.
 bool shellNavLabelsExpandedForOffset(
   double offset, {
   required bool currentlyExpanded,
@@ -72,6 +77,7 @@ bool shellNavLabelsExpandedForOffset(
   return currentlyExpanded;
 }
 
+/// Shell Nav Labels Expanded From Stored Offset.
 bool shellNavLabelsExpandedFromStoredOffset(double offset) {
   return offset < kShellNavLabelHideScrollOffset;
 }

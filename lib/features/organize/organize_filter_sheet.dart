@@ -4,6 +4,7 @@ import 'package:social_gallery/app/providers.dart';
 import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/domain/models/organize_models.dart';
 
+/// Organize Filter Sheet.
 class OrganizeFilterSheet extends ConsumerStatefulWidget {
   const OrganizeFilterSheet({
     super.key,
@@ -57,9 +58,15 @@ class _OrganizeFilterSheetState extends ConsumerState<OrganizeFilterSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.organizeFiltersTitle, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              l10n.organizeFiltersTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 16),
-            Text(l10n.organizeMediaType, style: Theme.of(context).textTheme.labelLarge),
+            Text(
+              l10n.organizeMediaType,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
             const SizedBox(height: 8),
             SegmentedButton<OrganizeMediaType>(
               segments: [
@@ -86,7 +93,10 @@ class _OrganizeFilterSheetState extends ConsumerState<OrganizeFilterSheet> {
               initialValue: _folderPath,
               decoration: InputDecoration(labelText: l10n.organizeFilterFolder),
               items: [
-                DropdownMenuItem(value: null, child: Text(l10n.organizeAllFolders)),
+                DropdownMenuItem(
+                  value: null,
+                  child: Text(l10n.organizeAllFolders),
+                ),
                 ...folders.map(
                   (f) => DropdownMenuItem(value: f.path, child: Text(f.name)),
                 ),

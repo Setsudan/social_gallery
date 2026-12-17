@@ -3,6 +3,7 @@ import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/domain/models/media_item.dart';
 import 'package:social_gallery/shared/widgets/media_thumbnail.dart';
 
+/// Organize Trash Review Sheet.
 class OrganizeTrashReviewSheet extends StatefulWidget {
   const OrganizeTrashReviewSheet({
     super.key,

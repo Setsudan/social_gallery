@@ -4,6 +4,7 @@ import 'package:social_gallery/domain/models/media_item.dart';
 import 'package:social_gallery/domain/models/place_group.dart';
 import 'package:social_gallery/domain/models/resolved_place.dart';
 
+/// Unknown Place Label.
 const unknownPlaceLabel = 'Unknown';
 
 /// Groups geotagged media by country and city/locality using cached places.
@@ -34,16 +35,17 @@ List<CountryPlaceGroup> groupMediaByCountry({
   }
 
   final countries = byCountry.entries.map((countryEntry) {
-    final cities = countryEntry.value.entries
-        .map(
-          (cityEntry) => PlaceGroup(
-            countryName: countryEntry.key,
-            locality: cityEntry.key,
-            mediaItems: _sortedByDate(cityEntry.value),
-          ),
-        )
-        .toList()
-      ..sort((a, b) => b.count.compareTo(a.count));
+    final cities =
+        countryEntry.value.entries
+            .map(
+              (cityEntry) => PlaceGroup(
+                countryName: countryEntry.key,
+                locality: cityEntry.key,
+                mediaItems: _sortedByDate(cityEntry.value),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.count.compareTo(a.count));
 
     final allMedia = cities.expand((c) => c.mediaItems).toList();
 
@@ -59,9 +61,7 @@ List<CountryPlaceGroup> groupMediaByCountry({
 }
 
 /// Builds map pin clusters, one per unique coordinate grid cell.
-List<MapLocationCluster> buildMapClusters({
-  required List<MediaItem> items,
-}) {
+List<MapLocationCluster> buildMapClusters({required List<MediaItem> items}) {
   final byKey = <String, List<MediaItem>>{};
 
   for (final item in items) {
@@ -94,6 +94,7 @@ List<MediaItem> _sortedByDate(List<MediaItem> items) {
   return sorted;
 }
 
+/// Filter Place Media.
 List<MediaItem> filterPlaceMedia({
   required List<MediaItem> items,
   required Map<String, ResolvedPlace> placesByKey,

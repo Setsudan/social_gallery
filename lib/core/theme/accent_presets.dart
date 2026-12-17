@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+/// Accent Preset Id values.
 enum AccentPresetId { blue, purple, green, orange, red, pink, teal }
 
+/// Accent Preset.
 class AccentPreset {
   const AccentPreset({required this.id, required this.color});
 

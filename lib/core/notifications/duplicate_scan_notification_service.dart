@@ -6,12 +6,14 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:social_gallery/core/notifications/duplicate_scan_notification_throttle.dart';
 import 'package:social_gallery/core/notifications/notification_constants.dart';
 
+/// Duplicate Scan Notification Id.
 const duplicateScanNotificationId = 1001;
 
 const _channelId = 'duplicate_scan';
 const _channelName = 'Duplicate scan';
 const _channelDescription = 'Progress while searching for duplicate photos';
 
+/// Duplicate Scan Notification Service.
 class DuplicateScanNotificationService {
   DuplicateScanNotificationService();
 
@@ -35,8 +37,9 @@ class DuplicateScanNotificationService {
       return;
     }
 
-    const androidSettings =
-        AndroidInitializationSettings(androidNotificationIcon);
+    const androidSettings = AndroidInitializationSettings(
+      androidNotificationIcon,
+    );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -50,9 +53,10 @@ class DuplicateScanNotificationService {
       ),
     );
 
-    final androidPlugin =
-        _plugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidPlugin?.createNotificationChannel(
       const AndroidNotificationChannel(
         _channelId,
@@ -73,14 +77,16 @@ class DuplicateScanNotificationService {
 
     await initialize();
 
-    final androidPlugin =
-        _plugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidPlugin?.requestNotificationsPermission();
 
-    final iosPlugin =
-        _plugin.resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>();
+    final iosPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
     await iosPlugin?.requestPermissions(
       alert: true,
       badge: false,
@@ -241,7 +247,10 @@ class DuplicateScanNotificationService {
       id: duplicateScanNotificationId,
       title: resolvedTitle,
       body: resolvedBody,
-      notificationDetails: NotificationDetails(android: androidDetails, iOS: iosDetails),
+      notificationDetails: NotificationDetails(
+        android: androidDetails,
+        iOS: iosDetails,
+      ),
     );
     _notificationVisible = true;
   }

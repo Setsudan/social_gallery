@@ -22,20 +22,50 @@ class PhotoManagerDatasource implements MediaScanSource {
   final PreferencesRepository _preferences;
   PhotoManagerDatasource(this._preferences);
   static const _imageExtensions = {
-    'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', 'tif', 'tiff',
+    'jpg',
+    'jpeg',
+    'png',
+    'gif',
+    'webp',
+    'bmp',
+    'heic',
+    'heif',
+    'tif',
+    'tiff',
     'jxl',
   };
   static const _videoExtensions = {
-    'mp4', 'mov', 'm4v', 'avi', 'mkv', 'webm', '3gp', 'mpeg', 'mpg', 'wmv', 'flv'
+    'mp4',
+    'mov',
+    'm4v',
+    'avi',
+    'mkv',
+    'webm',
+    '3gp',
+    'mpeg',
+    'mpg',
+    'wmv',
+    'flv',
   };
-  static final _supportedExtensions = {..._imageExtensions, ..._videoExtensions};
+  static final _supportedExtensions = {
+    ..._imageExtensions,
+    ..._videoExtensions,
+  };
 
   List<AssetPathEntity>? _albumsCache;
   DateTime? _albumsCacheAt;
   static const _albumsCacheTtl = Duration(seconds: 30);
   final _resolvedAlbumIds = <String, String>{};
 
+  /// Cache of the last recursive file scan, so loadFolders + scanAllMedia
+  /// don't each walk the directory tree synchronously.
+  List<File>? _mediaFilesCache;
+  String? _mediaFilesCacheRoot;
+
   List<File> _scanMediaFiles(String rootPath, {bool newestFirst = true}) {
+    if (_mediaFilesCache != null && _mediaFilesCacheRoot == rootPath) {
+      return _mediaFilesCache!;
+    }
     final dir = Directory(rootPath);
     if (!dir.existsSync()) return [];
 
@@ -46,7 +76,10 @@ class PhotoManagerDatasource implements MediaScanSource {
         if (entity is File) {
           final name = p.basename(entity.path);
           if (name.startsWith('.trashed_')) continue; // Skip trashed files
-          final ext = p.extension(entity.path).replaceAll('.', '').toLowerCase();
+          final ext = p
+              .extension(entity.path)
+              .replaceAll('.', '')
+              .toLowerCase();
           if (_supportedExtensions.contains(ext)) {
             files.add(entity);
           }
@@ -63,12 +96,21 @@ class PhotoManagerDatasource implements MediaScanSource {
         }
       });
     }
+    _mediaFilesCache = files;
+    _mediaFilesCacheRoot = rootPath;
     return files;
+  }
+
+  @override
+  void invalidateMediaFilesCache() {
+    _mediaFilesCache = null;
+    _mediaFilesCacheRoot = null;
   }
 
   static const _syncChunkSize = 200;
 
   Future<void> _scanAllMediaWindows({
+    bool fastScan = false,
     bool Function()? shouldCancel,
     GallerySyncProgressCallback? onProgress,
     required Future<void> Function(List<MediaItemsCompanion> chunk) onChunk,
@@ -127,17 +169,23 @@ class PhotoManagerDatasource implements MediaScanSource {
           width = dimensions?.width;
           height = dimensions?.height;
 
-          dateTaken = await readExifDateTakenMsFromPath(filePath);
-          final exifData = await readExifFromPath(filePath);
-          if (exifData != null) {
-            latitude = exifData.latitude;
-            longitude = exifData.longitude;
-            cameraMake = exifData.cameraMake;
-            cameraModel = exifData.cameraModel;
-            iso = exifData.iso;
-            shutterSpeed = exifData.shutterSpeed;
-            focalLength = exifData.focalLength;
-            aperture = exifData.aperture;
+          // fastScan skips EXIF — each readExif call loads the entire file
+          // into memory, which adds seconds of I/O on large libraries.
+          // Dimensions are still read (needed for thumbnail aspect ratios);
+          // EXIF is backfilled later by the analysis pipeline.
+          if (!fastScan) {
+            dateTaken = await readExifDateTakenMsFromPath(filePath);
+            final exifData = await readExifFromPath(filePath);
+            if (exifData != null) {
+              latitude = exifData.latitude;
+              longitude = exifData.longitude;
+              cameraMake = exifData.cameraMake;
+              cameraModel = exifData.cameraModel;
+              iso = exifData.iso;
+              shutterSpeed = exifData.shutterSpeed;
+              focalLength = exifData.focalLength;
+              aperture = exifData.aperture;
+            }
           }
         }
 
@@ -166,15 +214,19 @@ class PhotoManagerDatasource implements MediaScanSource {
             height: Value(height),
             latitude: latitude != null ? Value(latitude) : const Value(null),
             longitude: longitude != null ? Value(longitude) : const Value(null),
-            cameraMake:
-                cameraMake != null ? Value(cameraMake) : const Value(null),
-            cameraModel:
-                cameraModel != null ? Value(cameraModel) : const Value(null),
+            cameraMake: cameraMake != null
+                ? Value(cameraMake)
+                : const Value(null),
+            cameraModel: cameraModel != null
+                ? Value(cameraModel)
+                : const Value(null),
             iso: iso != null ? Value(iso) : const Value(null),
-            shutterSpeed:
-                shutterSpeed != null ? Value(shutterSpeed) : const Value(null),
-            focalLength:
-                focalLength != null ? Value(focalLength) : const Value(null),
+            shutterSpeed: shutterSpeed != null
+                ? Value(shutterSpeed)
+                : const Value(null),
+            focalLength: focalLength != null
+                ? Value(focalLength)
+                : const Value(null),
             aperture: aperture != null ? Value(aperture) : const Value(null),
             videoDuration: const Value(null),
             contentKind: Value(contentKind.value),
@@ -225,12 +277,15 @@ class PhotoManagerDatasource implements MediaScanSource {
       final count = folderFiles.length;
 
       final coverFile = folderFiles.firstWhere(
-        (f) => _imageExtensions.contains(p.extension(f.path).replaceAll('.', '').toLowerCase()),
+        (f) => _imageExtensions.contains(
+          p.extension(f.path).replaceAll('.', '').toLowerCase(),
+        ),
         orElse: () => folderFiles.first,
       );
 
       final existing = existingFollowStatus[path];
-      final followStatus = existing ??
+      final followStatus =
+          existing ??
           (usesFilesystemGallery
               ? 'HOME_FEED'
               : (initialSetupComplete ? 'UNFOLLOWED' : 'HOME_FEED'));
@@ -301,6 +356,7 @@ class PhotoManagerDatasource implements MediaScanSource {
   }) async {
     if (usesFilesystemGallery) {
       await _scanAllMediaWindows(
+        fastScan: fastScan,
         shouldCancel: shouldCancel,
         onProgress: onProgress,
         onChunk: onChunk,
@@ -308,7 +364,7 @@ class PhotoManagerDatasource implements MediaScanSource {
       return;
     }
 
-    final albums = await listAlbums();
+    final albums = await listAlbumsCached();
     final unsorted = albums.where((album) => !album.isAll).toList();
     var totalAssets = 0;
     for (final album in unsorted) {
@@ -401,9 +457,12 @@ class PhotoManagerDatasource implements MediaScanSource {
               mimeType: mimeType,
               width: Value(asset.width),
               height: Value(asset.height),
-              latitude: lat != null && lat != 0 ? Value(lat) : const Value(null),
-              longitude:
-                  lng != null && lng != 0 ? Value(lng) : const Value(null),
+              latitude: lat != null && lat != 0
+                  ? Value(lat)
+                  : const Value(null),
+              longitude: lng != null && lng != 0
+                  ? Value(lng)
+                  : const Value(null),
               videoDuration: Value(
                 kind == AssetMediaKind.video ? asset.duration : null,
               ),
@@ -470,7 +529,7 @@ class PhotoManagerDatasource implements MediaScanSource {
     if (usesFilesystemGallery) {
       return _loadFoldersWindows(existingFollowStatus, initialSetupComplete);
     }
-    final albums = await listAlbums();
+    final albums = await listAlbumsCached();
     final rows = <FoldersCompanion>[];
 
     for (final album in albums) {
@@ -585,8 +644,9 @@ class PhotoManagerDatasource implements MediaScanSource {
     if (cached != null) return cached;
 
     final albums = await listAlbumsCached();
-    final byId =
-        albums.where((album) => album.id == targetFolderPath).firstOrNull;
+    final byId = albums
+        .where((album) => album.id == targetFolderPath)
+        .firstOrNull;
     if (byId != null) {
       _resolvedAlbumIds[targetFolderPath] = byId.id;
       return byId.id;
@@ -676,11 +736,11 @@ class PhotoManagerDatasource implements MediaScanSource {
             .firstOrNull;
         if (targetAlbum != null) {
           try {
-            final legacyMoved =
-                await PhotoManager.editor.android.moveAssetToAnother(
-              entity: entities.first,
-              target: targetAlbum,
-            );
+            final legacyMoved = await PhotoManager.editor.android
+                .moveAssetToAnother(
+                  entity: entities.first,
+                  target: targetAlbum,
+                );
             if (legacyMoved) {
               invalidateAlbumsCache();
               _deferClearFileCache();
@@ -766,9 +826,12 @@ class PhotoManagerDatasource implements MediaScanSource {
     String targetFolderPath,
     List<AssetPathEntity> albums,
   ) async {
-    final byId = albums.where((album) => album.id == targetFolderPath).firstOrNull;
+    final byId = albums
+        .where((album) => album.id == targetFolderPath)
+        .firstOrNull;
     if (byId != null) {
-      return await byId.relativePathAsync ?? _albumNameToRelativePath(byId.name);
+      return await byId.relativePathAsync ??
+          _albumNameToRelativePath(byId.name);
     }
 
     final absoluteRelative = _absoluteToRelativePath(targetFolderPath);

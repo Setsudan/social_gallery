@@ -11,6 +11,7 @@ import 'package:social_gallery/core/utils/haptics.dart';
 import 'package:social_gallery/domain/models/media_item.dart';
 import 'package:social_gallery/shared/widgets/fullscreen_media_content.dart';
 
+/// Story Viewer screen.
 class StoryViewerScreen extends ConsumerStatefulWidget {
   const StoryViewerScreen({super.key, required this.folderPath});
 
@@ -161,8 +162,7 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
     }
 
     if (_noStories || _error != null) {
-      final message =
-          _noStories ? l10n.storyNoStoriesFound : _error!;
+      final message = _noStories ? l10n.storyNoStoriesFound : _error!;
       return Scaffold(
         backgroundColor: Colors.black,
         body: Center(
@@ -236,7 +236,8 @@ class _StoryViewerScreenState extends ConsumerState<StoryViewerScreen>
                     : FutureBuilder<AssetEntity?>(
                         future: AssetEntity.fromId(currentMedia.uri),
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState != ConnectionState.done) {
+                          if (snapshot.connectionState !=
+                              ConnectionState.done) {
                             return const Center(
                               child: CircularProgressIndicator(
                                 color: Colors.white,

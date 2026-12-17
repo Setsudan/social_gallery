@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+/// App Haptics.
 class AppHaptics {
   /// A very light tap for common button clicks and navigation.
   static Future<void> light() async {

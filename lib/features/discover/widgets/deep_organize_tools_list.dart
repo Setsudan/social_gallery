@@ -4,11 +4,9 @@ import 'package:social_gallery/core/l10n/l10n_extensions.dart';
 import 'package:social_gallery/domain/models/media_analysis_result.dart';
 import 'package:social_gallery/shared/widgets/one_ui/discover_hub_card.dart';
 
+/// Deep Organize Tools List.
 class DeepOrganizeToolsList extends StatelessWidget {
-  const DeepOrganizeToolsList({
-    super.key,
-    required this.hub,
-  });
+  const DeepOrganizeToolsList({super.key, required this.hub});
 
   final DiscoverHubData? hub;
 

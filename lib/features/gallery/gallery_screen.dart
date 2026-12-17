@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:social_gallery/app/providers.dart';
@@ -15,7 +14,6 @@ import 'package:social_gallery/features/explore/explore_active_search_bar.dart';
 import 'package:social_gallery/domain/models/explore_search_query.dart';
 import 'package:social_gallery/features/explore/explore_search_helpers.dart';
 import 'package:social_gallery/features/explore/explore_search_overlay.dart';
-import 'package:social_gallery/features/explore/explore_recent_searches_provider.dart';
 import 'package:social_gallery/core/auth/folder_access.dart';
 import 'package:social_gallery/shared/widgets/folder_avatar.dart';
 import 'package:social_gallery/shared/media/media_bulk_actions.dart';
@@ -43,6 +41,7 @@ const _pinchZoomOutThreshold = 1.22;
 /// Min horizontal movement before drag-select wins over scroll.
 const _dragSelectThresholdPx = 12.0;
 
+/// Gallery screen.
 class GalleryScreen extends ConsumerStatefulWidget {
   const GalleryScreen({super.key});
 
@@ -349,64 +348,19 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
       return;
     }
 
-    final folderQuery = query.text.trim().isNotEmpty
-        ? query.text.trim()
-        : (query.label ?? '');
-    final folders = folderQuery.isEmpty
-        ? <FolderInfo>[]
-        : await ref.read(folderRepositoryProvider).searchFolders(folderQuery);
-    if (!mounted) return;
-
-    setState(() {
-      _searchQuery = query;
-      _folderSuggestions = folders;
-    });
-
-    await ref
-        .read(explorePaginatedProvider(query).notifier)
-        .loadMore(refresh: true);
-    if (!mounted) return;
-
-    final items = ref.read(explorePaginatedProvider(query)).items;
-    final thumbnailUri = items.isNotEmpty ? items.first.uri : null;
-    final recentLabel = exploreSearchSummary(
-      query: query,
-      localize: (key) => _localizeSearchKey(key),
+    await runExploreSearch(
+      ref,
+      query,
+      l10n: context.l10n,
+      isMounted: () => mounted,
+      onFolders: (folders) async {
+        if (!mounted) return;
+        setState(() {
+          _searchQuery = query;
+          _folderSuggestions = folders;
+        });
+      },
     );
-    if (recentLabel.isNotEmpty) {
-      await ref
-          .read(recentSearchesProvider.notifier)
-          .add(recentLabel, thumbnailUri: thumbnailUri);
-    }
-  }
-
-  String _localizeSearchKey(String key) {
-    final l10n = context.l10n;
-    return switch (key) {
-      'searchChipCat' => l10n.searchChipCat,
-      'searchChipDog' => l10n.searchChipDog,
-      'searchChipPerson' => l10n.searchChipPerson,
-      'searchChipFood' => l10n.searchChipFood,
-      'searchChipCar' => l10n.searchChipCar,
-      'searchChipFlower' => l10n.searchChipFlower,
-      'searchChipBottle' => l10n.searchChipBottle,
-      'searchChipBird' => l10n.searchChipBird,
-      'searchChipBeach' => l10n.searchChipBeach,
-      'searchChipMountain' => l10n.searchChipMountain,
-      'searchColorRed' => l10n.searchColorRed,
-      'searchColorOrange' => l10n.searchColorOrange,
-      'searchColorYellow' => l10n.searchColorYellow,
-      'searchColorGreen' => l10n.searchColorGreen,
-      'searchColorTeal' => l10n.searchColorTeal,
-      'searchColorBlue' => l10n.searchColorBlue,
-      'searchColorPurple' => l10n.searchColorPurple,
-      'searchColorPink' => l10n.searchColorPink,
-      'searchColorBrown' => l10n.searchColorBrown,
-      'searchColorBlack' => l10n.searchColorBlack,
-      'searchColorWhite' => l10n.searchColorWhite,
-      'searchColorGray' => l10n.searchColorGray,
-      _ => key,
-    };
   }
 
   void _resetSearch() {
